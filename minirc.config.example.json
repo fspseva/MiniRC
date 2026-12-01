@@ -1,0 +1,9 @@
+{
+  "source": "sim",
+  "httpPort": 1228,
+  "formats": ["race", "qualify"],
+  "layout": "desktop",
+  "storage": "local",
+  "sinks": [],
+  "extensions": []
+}

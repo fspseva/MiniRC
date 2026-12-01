@@ -1,0 +1,7 @@
+{
+  "label": "Desktop",
+  "rows": [
+    { "columns": "minmax(340px, 480px) 1fr", "panels": [["next-heat"], ["race-control", "big-screen", "log"]] },
+    { "columns": "minmax(340px, 480px) 1fr", "panels": [["cars"], ["results"]] }
+  ]
+}

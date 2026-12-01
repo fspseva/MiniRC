@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Lab · miniRC</title>
+<link rel="stylesheet" href="/base.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js" } }</script>
+<style>
+  /* Same layout as Haven's Card Lab: a column of sliders on the left, the render on the right. */
+  body { margin: 0; display: flex; height: 100vh; font-size: 12px; }
+  aside { width: 340px; flex: none; padding: 20px 18px 28px; border-right: 1px solid var(--fg-12); overflow-y: auto; scrollbar-width: thin; }
+  h1 { font-size: 13px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; margin: 0 0 4px; }
+  h1::before { content: ''; display: inline-block; width: 7px; height: 7px; background: var(--accent); margin-right: 10px; vertical-align: 1px; }
+  .sub { color: var(--fg-35); font-size: 11px; margin-bottom: 18px; }
+  h2 { display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--fg-35); margin: 20px 0 8px; }
+  h2::after { content: ''; flex: 1; height: 1px; background: var(--fg-12); }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  button, select { font: inherit; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-60); background: transparent; border: 1px solid var(--fg-12); border-radius: 0; padding: 7px 9px; cursor: pointer; }
+  button:hover { color: var(--fg); border-color: var(--fg-35); }
+  button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  select { width: 100%; text-align: left; appearance: none; -webkit-appearance: none; color: var(--fg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23F2F0EC' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; }
+  select option { background: var(--bg); text-transform: none; }
+  .sl { display: grid; grid-template-columns: 118px 1fr 48px; align-items: center; gap: 10px; margin: 1px 0; }
+  .sl span { color: var(--fg-60); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sl input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; margin: 0; cursor: pointer; }
+  .sl input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--fg-35); }
+  .sl input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 6px; height: 12px; margin-top: -6px; background: var(--fg); border: 0; }
+  .sl input[type=range]:focus-visible::-webkit-slider-thumb { background: var(--accent); }
+  .sl input[type=number] { width: 100%; text-align: right; font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--fg); background: transparent; border: 0; border-bottom: 1px solid var(--fg-12); padding: 3px 0; -moz-appearance: textfield; }
+  .sl input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .ck { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; color: var(--fg-60); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
+  .ck input { appearance: none; -webkit-appearance: none; width: 12px; height: 12px; margin: 0; border: 1px solid var(--fg-35); cursor: pointer; }
+  .ck input:checked { background: var(--accent); border-color: var(--accent); }
+  .ck input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dim { opacity: .4; }
+  .msg { min-height: 16px; margin-top: 8px; font-size: 11px; color: var(--accent); }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; min-width: 0; }
+  .frame { position: relative; padding: 14px; width: 100%; max-width: 1400px; }
+  .frame i { position: absolute; width: 12px; height: 12px; border: 0 solid var(--fg-35); }
+  .frame i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .frame i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .frame i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .frame i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+  #stage { width: 100%; aspect-ratio: 16 / 9; background: #141415; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Track Lab</h1>
+  <div class="sub">Light, shadow and texture of the 3D track render</div>
+  <h2>Track</h2>
+  <select id="track" aria-label="track"></select>
+  <h2>Modules</h2>
+  <div class="seg" id="brands"></div>
+  <h2>View</h2>
+  <div class="seg" id="modes">
+    <button data-mode="spin" class="on">Spin</button><button data-mode="low">Fly low · opening</button><button data-mode="high">Fly high · results</button>
+  </div>
+  <div class="sub" id="fly-note" style="margin:6px 0 0"></div>
+  <div class="sub" style="margin:8px 0 0">Every setting below is for <b id="for-brand">endoTRAX</b> only.</div>
+  <div id="groups"></div>
+  <h2>Material · <span id="mat-brand">endoTRAX</span></h2>
+  <div id="materials"></div>
+  <h2>Background</h2>
+  <div class="seg" id="grounds">
+    <button data-bg="#141415" class="on">App</button><button data-bg="#000000">Black</button><button data-bg="#2a2a2e">Grey</button><button data-bg="#e9e7e2">Light</button>
+  </div>
+  <h2>Export</h2>
+  <div class="seg">
+    <button class="primary" id="b-apply" title="Save these settings as the 3D look of the app">Use in app</button>
+    <button id="b-copy">Copy settings</button>
+    <button id="b-png">Download PNG</button>
+  </div>
+  <div class="seg" style="margin-top:6px">
+    <button id="b-app" title="This system back to the look the app uses now">Reset to app's</button>
+    <button id="b-defaults">Reset to defaults</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</aside>
+<main><div class="frame"><i></i><i></i><i></i><i></i><div id="stage"></div></div></main>
+<script type="module" src="/track-lab.js"></script>
+</body>
+</html>

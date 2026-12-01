@@ -1,0 +1,48 @@
+// Local database (SQLite built into Node). One file: data/minirc.db
+// Only finished heats and their results are stored — no personal data.
+
+import { DatabaseSync } from 'node:sqlite';
+
+const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local time
+
+export class Store {
+  db: DatabaseSync;
+
+  constructor(file: string) {
+    this.db = new DatabaseSync(file);
+    this.db.exec(`
+      PRAGMA journal_mode = WAL;
+      CREATE TABLE IF NOT EXISTS heats (
+        id INTEGER PRIMARY KEY, day TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, mode TEXT NOT NULL,
+        finished_at TEXT NOT NULL, best_ms INTEGER, snapshot TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS heats_day ON heats(day);
+      CREATE TABLE IF NOT EXISTS heat_results (
+        id INTEGER PRIMARY KEY, heat_id INTEGER NOT NULL REFERENCES heats(id),
+        driver TEXT NOT NULL, car_id TEXT NOT NULL, car_name TEXT NOT NULL, car_color TEXT NOT NULL,
+        pos INTEGER NOT NULL, laps INTEGER NOT NULL, best_ms INTEGER, total_ms INTEGER, gap TEXT NOT NULL
+      );
+    `);
+  }
+
+  /** Stores a finished heat and one result row per driver. */
+  saveHeat(snap: any) {
+    const cfg = snap.config;
+    const h = this.db.prepare('INSERT INTO heats (day, name, kind, mode, finished_at, best_ms, snapshot) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(today(), cfg.heatName, cfg.kind, cfg.mode, new Date().toISOString(), snap.raceBest?.ms ?? null, JSON.stringify(snap));
+    const ins = this.db.prepare(`INSERT INTO heat_results (heat_id, driver, car_id, car_name, car_color, pos, laps, best_ms, total_ms, gap)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const s of snap.standings) {
+      ins.run(h.lastInsertRowid, s.driver, s.carId, s.carName, s.color, s.pos, s.laps, s.bestLapMs ?? null, s.totalMs ?? null, JSON.stringify(s.gap));
+    }
+    return Number(h.lastInsertRowid);
+  }
+
+  /** Today's heats with results, newest first. */
+  heatsOfDay(day = today()) {
+    const heats = this.db.prepare('SELECT id, name, kind, mode, finished_at AS finishedAt, best_ms AS bestMs FROM heats WHERE day = ? ORDER BY id DESC').all(day) as any[];
+    const res = this.db.prepare(`SELECT id, driver, car_id AS carId, car_name AS carName, car_color AS carColor,
+      pos, laps, best_ms AS bestMs, total_ms AS totalMs, gap FROM heat_results WHERE heat_id = ? ORDER BY pos`);
+    return heats.map((h) => ({ ...h, results: (res.all(h.id) as any[]).map((r) => ({ ...r, gap: JSON.parse(r.gap) })) }));
+  }
+}

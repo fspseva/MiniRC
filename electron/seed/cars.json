@@ -1,0 +1,6 @@
+[
+  { "id": "1", "tag": "SIM1", "name": "Red", "color": "#E5484D" },
+  { "id": "2", "tag": "SIM2", "name": "Blue", "color": "#2F6FDF" },
+  { "id": "3", "tag": "SIM3", "name": "Yellow", "color": "#E8B923" },
+  { "id": "4", "tag": "SIM4", "name": "Green", "color": "#3FB27F" }
+]

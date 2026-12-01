@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'Archivo'; src: url('archivo-latin.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+:root { --bg:#0B0B0C; --fg:#F2F0EC; --acc:#F5B400; --p60:rgba(242,240,236,.62); --p35:rgba(242,240,236,.38); --p12:rgba(242,240,236,.12); }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:1200px; height:900px; background:var(--bg); color:var(--fg); font-family:'Archivo',system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow:hidden; }
+.wrap { position:absolute; inset:0; padding:52px 56px 0; display:grid; grid-template-columns:372px 1fr; column-gap:40px; }
+.left { display:flex; flex-direction:column; }
+.pill { align-self:flex-start; font-size:11px; letter-spacing:.1em; white-space:nowrap; text-transform:uppercase; font-weight:700; color:var(--acc); border:1.5px solid var(--acc); border-radius:99px; padding:7px 13px 6px; }
+h1 { font-size:118px; font-weight:900; font-stretch:62%; line-height:.84; text-transform:uppercase; margin-top:22px; letter-spacing:-.005em; }
+h1 span { color:var(--acc); }
+.sub { font-size:19px; line-height:1.4; color:var(--p60); margin-top:18px; }
+.sub b { color:var(--fg); font-weight:600; }
+ul { list-style:none; margin-top:36px; display:grid; gap:19px; }
+li { position:relative; padding-left:20px; font-size:16.5px; white-space:nowrap; line-height:1.35; color:var(--p60); }
+li::before { content:''; position:absolute; left:0; top:.42em; width:8px; height:8px; background:var(--acc); }
+li b { color:var(--fg); font-weight:600; }
+.right { position:relative; }
+.shot { position:absolute; overflow:hidden; border-radius:10px; box-shadow:0 0 0 1px var(--p12), 0 24px 60px rgba(0,0,0,.6); background:#0b0b0c; }
+.shot img { display:block; width:100%; }
+.cap { position:absolute; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--p35); font-weight:600; }
+#live { left:0; top:0; width:676px; }
+#op { left:0; top:426px; width:476px; height:322px; }
+#op img { width:100%; }
+#card { left:494px; top:426px; width:182px; height:322px; border-radius:10px; }
+#card img { height:100%; width:100%; object-fit:cover; }
+.foot { position:absolute; left:56px; right:56px; bottom:0; height:64px; border-top:1px solid var(--p12); display:flex; align-items:center; justify-content:space-between; font-size:14px; color:var(--p35); }
+.foot .url { color:var(--fg); font-weight:700; font-size:17px; letter-spacing:.01em; }
+.foot .url span { color:var(--acc); }
+</style></head><body>
+<div class="wrap">
+  <div class="left">
+    <div class="pill">Free community project · feedback welcome</div>
+    <h1>Mini RC<br><span>Lite</span></h1>
+    <p class="sub">Lap timing and a big-screen race display for <b>small RC clubs and indoor tracks</b>. One computer, one TV, no internet.</p>
+    <ul>
+      <li><b>Live big screen:</b> positions, gaps, best laps</li>
+      <li><b>Race or qualify:</b> timed, N laps or best lap</li>
+      <li><b>Up to 10 cars,</b> transponders set on screen</li>
+      <li><b>EasyLAP USB.</b> Kyosho IC Tag: experimental</li>
+      <li><b>Missed laps recovered,</b> with undo</li>
+      <li><b>Your club</b> name, logo and colour</li>
+      <li><b>Result image</b> per heat, ready to share</li>
+      <li><b>Simulator built in.</b> Offline, no accounts</li>
+    </ul>
+  </div>
+  <div class="right">
+    <div class="shot" id="live"><img src="screen-live.png"></div>
+    <div class="cap" style="left:0; top:374px">Big screen · TV or projector</div>
+    <div class="shot" id="op"><img src="operator-live.png"></div>
+    <div class="cap" style="left:0; top:760px">Operator</div>
+    <div class="shot" id="card"><img src="card.png"></div>
+    <div class="cap" style="left:494px; top:760px">Result image</div>
+  </div>
+</div>
+<div class="foot"><div class="url">mini-rc-lite<span>.vercel.app</span></div><div>Windows &amp; macOS · MIT license · Independent project, not affiliated with any manufacturer</div></div>
+</body></html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini RC Lite · free lap timing for RC clubs</title>
+<meta name="description" content="Free lap timing and a big-screen race display for small RC clubs and indoor tracks. Windows and macOS.">
+<style>
+@font-face { font-family: 'Archivo'; src: url('archivo-latin.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --bg: #0B0B0C; --fg: #F2F0EC; --accent: #F5B400; --p60: rgba(242,240,236,.6); --p35: rgba(242,240,236,.35); --p12: rgba(242,240,236,.12); --p06: rgba(242,240,236,.06); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--fg); font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 880px; margin: 0 auto; padding: 64px 20px 48px; }
+h1 { font-size: clamp(64px, 16vw, 148px); font-weight: 900; font-stretch: 62%; line-height: .86; text-transform: uppercase; }
+h1 span { color: var(--accent); }
+.sub { font-size: clamp(18px, 3vw, 22px); color: var(--p60); margin-top: 22px; line-height: 1.45; max-width: 640px; }
+h2 { font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 56px 0 16px; }
+.dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .dl { grid-template-columns: 1fr; } }
+.dl a { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; background: var(--p06); color: var(--fg); text-decoration: none; box-shadow: inset 0 0 0 1px var(--p12); transition: box-shadow .15s; }
+.dl a:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.dl a.main { background: var(--accent); color: var(--bg); box-shadow: none; }
+.dl b { font-size: 26px; font-weight: 900; font-stretch: 62%; text-transform: uppercase; letter-spacing: .01em; }
+.dl small { font-size: 13px; opacity: .7; }
+ul.feat { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+@media (max-width: 640px) { ul.feat { grid-template-columns: 1fr; } }
+ul.feat li { padding-left: 18px; position: relative; line-height: 1.45; color: var(--p60); font-size: 15px; }
+ul.feat li::before { content: ''; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; background: var(--accent); }
+ul.feat b { color: var(--fg); font-weight: 600; }
+.steps { display: grid; gap: 10px; }
+.steps div { background: var(--p06); padding: 16px 18px; font-size: 15px; line-height: 1.5; color: var(--p60); }
+.steps b { color: var(--fg); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--p12); vertical-align: top; }
+th { color: var(--p35); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+td small { display: block; color: var(--p35); font-size: 13px; margin-top: 2px; }
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--p12); color: var(--p35); font-size: 13px; line-height: 1.6; }
+.support { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 64px; padding: 22px 24px; background: var(--p06); }
+.support p { color: var(--p60); font-size: 15px; line-height: 1.5; max-width: 520px; }
+.coffee { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s; }
+.coffee:hover { background: var(--accent); color: var(--bg); }
+.support + footer { margin-top: 24px; }
+footer .by { color: var(--p60); font-size: 14px; margin-bottom: 10px; }
+footer a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--accent); }
+footer a:hover { color: var(--accent); }
+</style>
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_pzYHW8SpMpU9dWZ7kEy8kQF8bdHkYwMt4E855EBCYUJv', { api_host: 'https://us.i.posthog.com', person_profiles: 'identified_only' });
+</script>
+</head>
+<body>
+<main>
+  <h1>Mini RC<br><span>Lite</span></h1>
+  <p class="sub">Free lap timing and a big-screen race display for small RC clubs and indoor tracks. One computer, one TV, no internet needed.</p>
+
+  <h2>Download · version 0.1.2</h2>
+  <div class="dl">
+    <a class="main" href="https://yymcugjbxy9lholp.public.blob.vercel-storage.com/mini-rc-lite/v0.1.2/Mini-RC-Lite-0.1.2-setup.exe"><b>Windows</b><small>Installer · Windows 10/11 · 120 MB</small></a>
+    <a href="https://yymcugjbxy9lholp.public.blob.vercel-storage.com/mini-rc-lite/v0.1.2/Mini-RC-Lite-0.1.2-mac-arm64.dmg"><b>macOS · Apple silicon</b><small>M1 and newer · 119 MB</small></a>
+    <a href="https://yymcugjbxy9lholp.public.blob.vercel-storage.com/mini-rc-lite/v0.1.2/Mini-RC-Lite-0.1.2-portable.exe"><b>Windows portable</b><small>Runs without installing · 107 MB</small></a>
+    <a href="https://yymcugjbxy9lholp.public.blob.vercel-storage.com/mini-rc-lite/v0.1.2/Mini-RC-Lite-0.1.2-mac-x64.dmg"><b>macOS · Intel</b><small>Older Macs · 126 MB</small></a>
+  </div>
+
+  <h2>What it does</h2>
+  <ul class="feat">
+    <li><b>Race or qualify.</b> Most laps in N minutes, first to N laps, or best lap.</li>
+    <li><b>Big screen.</b> Live standings, overtakes, last-lap alert, chequered flag and podium.</li>
+    <li><b>Up to 10 cars.</b> Add cars, pick colours and register transponders on screen.</li>
+    <li><b>Your club look.</b> Club name, logo and accent colour on every screen.</li>
+    <li><b>Missed laps recovered.</b> Two cars over the loop at once? The lap is inferred from the car's pace, with undo.</li>
+    <li><b>Result images.</b> A 1080×1920 image per driver, ready to share.</li>
+    <li><b>Simulator.</b> Try everything before you plug in any hardware.</li>
+    <li><b>Offline and private.</b> Everything stays on your computer. No accounts, no personal data.</li>
+  </ul>
+
+  <h2>Timing hardware</h2>
+  <table>
+    <thead><tr><th>Hardware</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>EasyLAP USB (EZL01 / EZL02)<small>Robitronic protocol, USB</small></td><td>Supported</td></tr>
+      <tr><td>Kyosho IC Tag Lap Counter II (No. 32013)<small>USB serial</small></td><td>Experimental, command line only</td></tr>
+    </tbody>
+  </table>
+
+  <h2>First launch</h2>
+  <div class="steps">
+    <div><b>Windows.</b> The installer isn't signed yet, so Windows shows "Windows protected your PC". Click <b>More info</b>, then <b>Run anyway</b>. If the firewall asks, choose <b>Allow</b> on private networks.</div>
+    <div><b>macOS.</b> Open the .dmg and drag Mini RC Lite to Applications. The first time, right-click the app and choose <b>Open</b>. If macOS still blocks it, go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.</div>
+    <div><b>Then.</b> Pick <b>Simulator</b> to try it, or <b>EasyLAP USB</b> with your timing system plugged in. The Operator and the Big screen open on their own. With a second monitor or TV, the Big screen goes fullscreen there.</div>
+  </div>
+
+  <div class="support">
+    <p>Mini RC Lite is free and always will be. If it makes your race nights better, you can help keep it going.</p>
+    <a class="coffee" href="https://buymeacoffee.com/fabioseva" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a>
+  </div>
+
+  <footer>
+    <p class="by">Made by Fabio Seva · <a href="https://callmeseva.cc" target="_blank" rel="noopener noreferrer">callmeseva.cc</a></p>
+    Mini RC Lite is free software under the MIT license. It is an independent community project and is not affiliated with, endorsed by or sponsored by Kyosho, Robitronic or any other manufacturer. Product names are trademarks of their owners and are used only to describe compatibility.
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,642 @@
+{
+  "race, time mode, 4 cars, runs past time-up": {
+    "phase": "finishing",
+    "leaderLaps": 7,
+    "remainingMs": 0,
+    "raceBest": {
+      "carId": "1",
+      "driver": "D1",
+      "ms": 5992
+    },
+    "standings": [
+      {
+        "pos": 1,
+        "carId": "1",
+        "driver": "D1",
+        "carName": "C1",
+        "color": "#000000",
+        "laps": 7,
+        "lastLapMs": 6072,
+        "bestLapMs": 5992,
+        "totalMs": 43906,
+        "gap": {
+          "kind": "leader"
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": true,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 2,
+        "carId": "2",
+        "driver": "D2",
+        "carName": "C2",
+        "color": "#000000",
+        "laps": 7,
+        "lastLapMs": 6832,
+        "bestLapMs": 6080,
+        "totalMs": 46383,
+        "gap": {
+          "kind": "time",
+          "ms": 2477
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 3,
+        "carId": "3",
+        "driver": "D3",
+        "carName": "C3",
+        "color": "#000000",
+        "laps": 6,
+        "lastLapMs": 7016,
+        "bestLapMs": 6576,
+        "totalMs": 41752,
+        "gap": {
+          "kind": "laps",
+          "laps": 1
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 4,
+        "carId": "4",
+        "driver": "D4",
+        "carName": "C4",
+        "color": "#000000",
+        "laps": 5,
+        "lastLapMs": 7080,
+        "bestLapMs": 7029,
+        "totalMs": 39205,
+        "gap": {
+          "kind": "laps",
+          "laps": 2
+        },
+        "finished": false,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      }
+    ],
+    "events": [
+      "lap 1#1 6190 pb rb",
+      "lap 2#1 6187 pb rb",
+      "lap 3#1 7132 pb",
+      "lap 4#1 7029 pb",
+      "lap 1#2 6200",
+      "lap 2#2 7192",
+      "lap 3#2 6632 pb",
+      "lap 4#2 8792",
+      "lap 1#3 5992 pb rb",
+      "lap 2#3 6320",
+      "lap 3#3 6876",
+      "lap 4#3 7736",
+      "lap 1#4 6312",
+      "lap 2#4 6320",
+      "lap 3#4 6576 pb",
+      "lap 1#5 6056",
+      "lap 4#4 7368",
+      "lap 2#5 6080 pb",
+      "lap 3#5 6620",
+      "lap 1#6 6584",
+      "lap 4#5 7080",
+      "lap 2#6 6752",
+      "change time-up",
+      "lap 3#6 7016 fin",
+      "lap 1#7 6072 fin",
+      "lap 2#7 6832 fin"
+    ]
+  },
+  "race, laps mode, first to 5": {
+    "phase": "finished",
+    "leaderLaps": 5,
+    "remainingMs": null,
+    "raceBest": {
+      "carId": "1",
+      "driver": "D1",
+      "ms": 6064
+    },
+    "standings": [
+      {
+        "pos": 1,
+        "carId": "1",
+        "driver": "D1",
+        "carName": "C1",
+        "color": "#000000",
+        "laps": 5,
+        "lastLapMs": 6224,
+        "bestLapMs": 6064,
+        "totalMs": 32090,
+        "gap": {
+          "kind": "leader"
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": true,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 2,
+        "carId": "2",
+        "driver": "D2",
+        "carName": "C2",
+        "color": "#000000",
+        "laps": 5,
+        "lastLapMs": 6288,
+        "bestLapMs": 6176,
+        "totalMs": 32759,
+        "gap": {
+          "kind": "time",
+          "ms": 669
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 3,
+        "carId": "3",
+        "driver": "D3",
+        "carName": "C3",
+        "color": "#000000",
+        "laps": 5,
+        "lastLapMs": 6600,
+        "bestLapMs": 6600,
+        "totalMs": 35468,
+        "gap": {
+          "kind": "time",
+          "ms": 3378
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 4,
+        "carId": "4",
+        "driver": "D4",
+        "carName": "C4",
+        "color": "#000000",
+        "laps": 0,
+        "lastLapMs": null,
+        "bestLapMs": null,
+        "totalMs": null,
+        "gap": {
+          "kind": "none"
+        },
+        "finished": true,
+        "started": false,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      }
+    ],
+    "events": [
+      "lap 2#1 6271 pb rb",
+      "lap 1#1 6474 pb",
+      "lap 3#1 7016 pb",
+      "lap 2#2 6176 pb rb",
+      "lap 1#2 6608",
+      "lap 3#2 6940 pb",
+      "lap 1#3 6064 pb rb",
+      "lap 2#3 6624",
+      "lap 3#3 7000",
+      "lap 1#4 6320",
+      "lap 2#4 6800",
+      "lap 3#4 7112",
+      "lap 1#5 6224 fin",
+      "lap 2#5 6288 fin",
+      "lap 3#5 6600 pb fin",
+      "change all-finished"
+    ]
+  },
+  "qualify, best lap, one car never crosses": {
+    "phase": "finishing",
+    "leaderLaps": 5,
+    "remainingMs": 0,
+    "raceBest": {
+      "carId": "1",
+      "driver": "D1",
+      "ms": 6092
+    },
+    "standings": [
+      {
+        "pos": 1,
+        "carId": "1",
+        "driver": "D1",
+        "carName": "C1",
+        "color": "#000000",
+        "laps": 5,
+        "lastLapMs": 6092,
+        "bestLapMs": 6092,
+        "totalMs": 35213,
+        "gap": {
+          "kind": "leader"
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": true,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 2,
+        "carId": "2",
+        "driver": "D2",
+        "carName": "C2",
+        "color": "#000000",
+        "laps": 5,
+        "lastLapMs": 7396,
+        "bestLapMs": 6220,
+        "totalMs": 34482,
+        "gap": {
+          "kind": "time",
+          "ms": 128
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 3,
+        "carId": "3",
+        "driver": "D3",
+        "carName": "C3",
+        "color": "#000000",
+        "laps": 4,
+        "lastLapMs": 6592,
+        "bestLapMs": 6312,
+        "totalMs": 26435,
+        "gap": {
+          "kind": "time",
+          "ms": 220
+        },
+        "finished": false,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 4,
+        "carId": "4",
+        "driver": "D4",
+        "carName": "C4",
+        "color": "#000000",
+        "laps": 0,
+        "lastLapMs": null,
+        "bestLapMs": null,
+        "totalMs": null,
+        "gap": {
+          "kind": "none"
+        },
+        "finished": true,
+        "started": false,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      }
+    ],
+    "events": [
+      "lap 2#1 6258 pb rb",
+      "lap 3#1 6355 pb",
+      "lap 1#1 7213 pb",
+      "lap 3#2 6312 pb",
+      "lap 2#2 7572",
+      "lap 1#2 7444",
+      "lap 3#3 6376",
+      "lap 2#3 6436",
+      "lap 1#3 7228",
+      "lap 3#4 6592",
+      "lap 2#4 6220 pb rb",
+      "lap 1#4 6736 pb",
+      "change time-up",
+      "lap 2#5 7396 fin",
+      "lap 1#5 6092 pb rb fin"
+    ]
+  },
+  "race with a missed lap (simultaneous crossing) and manual fixes": {
+    "phase": "running",
+    "leaderLaps": 7,
+    "remainingMs": 7500,
+    "raceBest": {
+      "carId": "1",
+      "driver": "D1",
+      "ms": 6000
+    },
+    "standings": [
+      {
+        "pos": 1,
+        "carId": "1",
+        "driver": "D1",
+        "carName": "C1",
+        "color": "#000000",
+        "laps": 7,
+        "lastLapMs": 6000,
+        "bestLapMs": 6000,
+        "totalMs": 42500,
+        "gap": {
+          "kind": "leader"
+        },
+        "finished": false,
+        "started": true,
+        "hasRaceBest": true,
+        "inferredLaps": 0,
+        "manualLaps": 1
+      },
+      {
+        "pos": 2,
+        "carId": "2",
+        "driver": "D2",
+        "carName": "C2",
+        "color": "#000000",
+        "laps": 6,
+        "lastLapMs": 6100,
+        "bestLapMs": 6100,
+        "totalMs": 37100,
+        "gap": {
+          "kind": "laps",
+          "laps": 1
+        },
+        "finished": false,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 1,
+        "manualLaps": 0
+      },
+      {
+        "pos": 3,
+        "carId": "3",
+        "driver": "D3",
+        "carName": "C3",
+        "color": "#000000",
+        "laps": 4,
+        "lastLapMs": 6400,
+        "bestLapMs": 6400,
+        "totalMs": 26500,
+        "gap": {
+          "kind": "laps",
+          "laps": 3
+        },
+        "finished": false,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 4,
+        "carId": "4",
+        "driver": "D4",
+        "carName": "C4",
+        "color": "#000000",
+        "laps": 0,
+        "lastLapMs": null,
+        "bestLapMs": null,
+        "totalMs": null,
+        "gap": {
+          "kind": "none"
+        },
+        "finished": false,
+        "started": false,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      }
+    ],
+    "events": [
+      "lap 1#1 6000 pb rb",
+      "lap 2#1 6100 pb",
+      "lap 3#1 6400 pb",
+      "lap 1#2 6000",
+      "lap 2#2 6100",
+      "lap 3#2 6400",
+      "lap 1#3 6000",
+      "lap 1#4 1500",
+      "lap 3#3 6400",
+      "change adjust",
+      "lap 1#4 3500",
+      "inferred 2 +1",
+      "lap 2#4 6100",
+      "lap 3#4 6400",
+      "lap 1#5 8500",
+      "lap 2#5 6100",
+      "lap 1#6 6000",
+      "lap 2#6 6100",
+      "lap 1#7 6000"
+    ]
+  },
+  "race, time mode, finishing times out (a car never completes its last lap)": {
+    "phase": "finished",
+    "leaderLaps": 4,
+    "remainingMs": 0,
+    "raceBest": {
+      "carId": "1",
+      "driver": "D1",
+      "ms": 6004
+    },
+    "standings": [
+      {
+        "pos": 1,
+        "carId": "1",
+        "driver": "D1",
+        "carName": "C1",
+        "color": "#000000",
+        "laps": 4,
+        "lastLapMs": 6300,
+        "bestLapMs": 6004,
+        "totalMs": 25124,
+        "gap": {
+          "kind": "leader"
+        },
+        "finished": true,
+        "started": true,
+        "hasRaceBest": true,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 2,
+        "carId": "2",
+        "driver": "D2",
+        "carName": "C2",
+        "color": "#000000",
+        "laps": 2,
+        "lastLapMs": 6300,
+        "bestLapMs": 6200,
+        "totalMs": 13100,
+        "gap": {
+          "kind": "laps",
+          "laps": 2
+        },
+        "finished": false,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 3,
+        "carId": "3",
+        "driver": "D3",
+        "carName": "C3",
+        "color": "#000000",
+        "laps": 0,
+        "lastLapMs": null,
+        "bestLapMs": null,
+        "totalMs": null,
+        "gap": {
+          "kind": "none"
+        },
+        "finished": true,
+        "started": false,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 4,
+        "carId": "4",
+        "driver": "D4",
+        "carName": "C4",
+        "color": "#000000",
+        "laps": 0,
+        "lastLapMs": null,
+        "bestLapMs": null,
+        "totalMs": null,
+        "gap": {
+          "kind": "none"
+        },
+        "finished": true,
+        "started": false,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      }
+    ],
+    "events": [
+      "lap 1#1 6300 pb rb",
+      "lap 2#1 6200 pb rb",
+      "lap 1#2 6004 pb rb",
+      "lap 2#2 6300",
+      "lap 1#3 6020",
+      "change time-up",
+      "lap 1#4 6300 fin",
+      "change timeout"
+    ]
+  },
+  "manual chequered flag mid-race": {
+    "phase": "finished",
+    "leaderLaps": 2,
+    "remainingMs": null,
+    "raceBest": {
+      "carId": "1",
+      "driver": "D1",
+      "ms": 6144
+    },
+    "standings": [
+      {
+        "pos": 1,
+        "carId": "1",
+        "driver": "D1",
+        "carName": "C1",
+        "color": "#000000",
+        "laps": 2,
+        "lastLapMs": 6144,
+        "bestLapMs": 6144,
+        "totalMs": 13041,
+        "gap": {
+          "kind": "leader"
+        },
+        "finished": false,
+        "started": true,
+        "hasRaceBest": true,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 2,
+        "carId": "2",
+        "driver": "D2",
+        "carName": "C2",
+        "color": "#000000",
+        "laps": 2,
+        "lastLapMs": 6236,
+        "bestLapMs": 6236,
+        "totalMs": 13078,
+        "gap": {
+          "kind": "time",
+          "ms": 37
+        },
+        "finished": false,
+        "started": true,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 3,
+        "carId": "3",
+        "driver": "D3",
+        "carName": "C3",
+        "color": "#000000",
+        "laps": 0,
+        "lastLapMs": null,
+        "bestLapMs": null,
+        "totalMs": null,
+        "gap": {
+          "kind": "none"
+        },
+        "finished": false,
+        "started": false,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      },
+      {
+        "pos": 4,
+        "carId": "4",
+        "driver": "D4",
+        "carName": "C4",
+        "color": "#000000",
+        "laps": 0,
+        "lastLapMs": null,
+        "bestLapMs": null,
+        "totalMs": null,
+        "gap": {
+          "kind": "none"
+        },
+        "finished": false,
+        "started": false,
+        "hasRaceBest": false,
+        "inferredLaps": 0,
+        "manualLaps": 0
+      }
+    ],
+    "events": [
+      "lap 2#1 6242 pb rb",
+      "lap 1#1 6397 pb",
+      "lap 1#2 6144 pb rb",
+      "lap 2#2 6236 pb",
+      "change flag"
+    ]
+  }
+}

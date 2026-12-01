@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<title>miniRC</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url('../public/fonts/archivo-latin.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+:root {
+  --bg: #0B0B0C; --fg: #F2F0EC; --accent: #F5B400;
+  --p60: rgba(242,240,236,.6); --p35: rgba(242,240,236,.35); --p12: rgba(242,240,236,.12); --p06: rgba(242,240,236,.06);
+  --ok: #3FB27F; --aviso: #E8B923; --erro: #E5484D;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--fg); font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { padding: 28px 32px 24px; min-height: 100vh; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; align-items: baseline; gap: 14px; }
+h1 { font-size: 44px; font-weight: 900; font-stretch: 62%; letter-spacing: .01em; line-height: 1; }
+h1 span { color: var(--accent); }
+header small { color: var(--p35); font-size: 13px; }
+h2 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 12px; }
+p { line-height: 1.45; color: var(--p60); font-size: 14px; }
+button { font: inherit; cursor: pointer; border: 0; }
+.btn { background: var(--fg); color: var(--bg); padding: 12px 18px; font-weight: 700; font-size: 14px; letter-spacing: .04em; }
+.btn.sec { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px var(--p35); }
+.btn:hover { filter: brightness(.92); }
+.btn:disabled { opacity: .4; cursor: default; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.card { background: var(--p06); padding: 20px; }
+
+/* source choice */
+#escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.fonte { text-align: left; background: var(--p06); color: var(--fg); padding: 26px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 1px var(--p12); transition: box-shadow .15s; }
+.fonte:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.fonte b { font-size: 30px; font-weight: 900; font-stretch: 62%; }
+.fonte em { font-style: normal; color: var(--accent); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+
+/* panel */
+#painel { display: none; flex-direction: column; gap: 18px; }
+.estado { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--p35); flex: none; }
+.dot.ok { background: var(--ok); } .dot.aviso { background: var(--aviso); } .dot.erro { background: var(--erro); }
+.estado b { font-size: 18px; }
+.veredito { padding: 14px 16px; font-size: 15px; line-height: 1.4; display: flex; gap: 12px; align-items: flex-start; background: var(--p06); margin-bottom: 14px; }
+.veredito .dot { margin-top: 5px; }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--p12); margin-bottom: 14px; }
+.nums div { background: var(--bg); padding: 10px 12px; }
+.nums b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.nums span { font-size: 11px; color: var(--p35); letter-spacing: .08em; text-transform: uppercase; }
+dl { display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; font-size: 13px; margin-bottom: 14px; }
+dt { color: var(--p35); } dd { user-select: text; word-break: break-all; }
+code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--p12); }
+th { color: var(--p35); font-weight: 600; }
+tr.ez td { color: var(--ok); font-weight: 700; }
+details summary { cursor: pointer; color: var(--p60); font-size: 13px; }
+#log { margin-top: 10px; max-height: 220px; overflow: auto; background: #000; padding: 10px; white-space: pre-wrap; user-select: text; color: var(--p60); }
+.erro-box { background: rgba(229,72,77,.14); color: #ffb4b6; padding: 12px 14px; font-size: 14px; display: none; }
+footer { margin-top: auto; color: var(--p35); font-size: 12px; user-select: text; }
+@media (max-width: 760px) { #escolha { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>MINI<span>RC</span></h1><small id="version"></small></header>
+
+<div class="erro-box" id="error"></div>
+
+<section id="escolha">
+  <button class="fonte" data-src="sim">
+    <em>1 · First try</em>
+    <b>Simulator</b>
+    <p>Virtual cars lap on their own. See the Operator and the Big screen working, with no hardware.</p>
+  </button>
+  <button class="fonte" data-src="easylap">
+    <em>2 · With the timing system</em>
+    <b>EasyLAP USB</b>
+    <p>Plug the EasyLAP into USB and power. Before or after opening the app is fine: it looks for the device every 3 s.</p>
+  </button>
+</section>
+
+<section id="painel">
+  <div class="estado card">
+    <span class="dot" id="dotServ"></span>
+    <b id="txtServ">—</b>
+    <span style="flex:1"></span>
+    <button class="btn" data-open="operator">Open Operator</button>
+    <button class="btn" data-open="screen">Open Big screen</button>
+    <button class="btn sec" id="switch">Change source</button>
+  </div>
+
+  <div>
+    <div class="card" id="diag">
+      <h2 id="diagTitle">Diagnostics</h2>
+      <div class="veredito"><span class="dot" id="dotDiag"></span><div id="veredito">—</div></div>
+      <div id="ezOnly">
+        <div class="nums">
+          <div><b id="nBytes">0</b><span>bytes received</span></div>
+          <div><b id="nClocks">0</b><span>clock packets</span></div>
+          <div><b id="nPass">0</b><span>crossings read</span></div>
+        </div>
+        <dl>
+          <dt>Device open</dt><dd id="opened">—</dd>
+          <dt>Last error</dt><dd id="lastErr">—</dd>
+          <dt>Last crossing</dt><dd id="lastPass">—</dd>
+          <dt>Ignored bytes</dt><dd id="garbage">0</dd>
+          <dt>Last bytes</dt><dd class="mono" id="hex">—</dd>
+        </dl>
+        <details>
+          <summary>USB HID devices found (<span id="nHid">0</span>)</summary>
+          <table style="margin-top:8px"><thead><tr><th>VID:PID</th><th>Manufacturer</th><th>Product</th><th>Usage</th></tr></thead><tbody id="hid"></tbody></table>
+        </details>
+      </div>
+      <dl id="simOnly" style="display:none">
+        <dt>Last transponder read</dt><dd id="lastTag">—</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="card">
+  <div class="row">
+    <button class="btn sec" data-open="logs">Open logs folder</button>
+    <button class="btn sec" id="export">Export diagnostics (.zip)</button>
+    <span style="flex:1"></span>
+    <button class="btn sec" data-open="data" style="font-weight:400">Data folder</button>
+  </div>
+  <details style="margin-top:14px"><summary>Server log</summary><div class="mono" id="log"></div></details>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="launcher.js"></script>
+</body>
+</html>

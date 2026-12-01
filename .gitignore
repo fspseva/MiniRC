@@ -1,0 +1,16 @@
+node_modules/
+dist/
+captures/
+
+# runtime data: your fleet, tracks, settings, logo and results (the default fleet is electron/seed/cars.json)
+data/
+
+# your own setup (copy minirc.config.example.json)
+minirc.config.json
+
+# private material, not for the public repo
+promo/kyosho/
+
+site/.vercel/
+.env*
+.DS_Store

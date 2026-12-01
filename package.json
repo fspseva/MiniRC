@@ -1,0 +1,93 @@
+{
+  "name": "minirc",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "description": "miniRC — free lap timing and big-screen race display for RC clubs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "kyosho": "SOURCE=serial node src/server.ts",
+    "easylap": "SOURCE=easylap node src/server.ts",
+    "sim": "SOURCE=sim node src/server.ts",
+    "capture": "node tools/capture.ts",
+    "track-lab": "node tools/track-lab/serve.ts",
+    "test": "node --test test/*.test.ts",
+    "app": "electron .",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac --arm64 --x64"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "serialport": "^12.0.0",
+    "three": "^0.170.0",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "node-hid": "^3.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.3.3",
+    "electron-builder": "^26.18.0"
+  },
+  "main": "electron/main.cjs",
+  "author": "miniRC contributors",
+  "build": {
+    "appId": "org.minirclite.app",
+    "productName": "miniRC",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "src/**",
+      "public/**",
+      "package.json",
+      "LICENSE"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": "always",
+      "shortcutName": "miniRC",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "miniRC-${version}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "miniRC-${version}-portable.exe"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg"
+        }
+      ],
+      "category": "public.app-category.sports",
+      "identity": "-",
+      "artifactName": "miniRC-${version}-mac-${arch}.${ext}",
+      "hardenedRuntime": false
+    }
+  },
+  "license": "MIT"
+}

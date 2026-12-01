@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator · miniRC</title>
+<link rel="stylesheet" href="/base.css">
+<style>
+  body { min-height: 100vh; padding: 24px; font-size: 15px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 26px; font-weight: 800; font-stretch: 125%; text-transform: uppercase; }
+  header h1 span { color: var(--accent); }
+  header h1 small { font-size: 13px; font-weight: 500; letter-spacing: 0.14em; color: var(--fg-35); margin-left: 8px; font-stretch: 100%; }
+  .pill { display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px; border: 1px solid var(--fg-12); border-radius: 999px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg); text-decoration: none; background: none; font-family: inherit; cursor: pointer; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #c0392b; }
+  .dot.ok { background: #3FB27F; }
+  .phase { color: var(--accent); font-weight: 700; }
+  .pill.accent { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 800; }
+
+  /* layout (public/operator/layouts/*.json): rows of columns; each column is a section of stacked panels */
+  .row { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  .row + .row { margin-top: 24px; }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr !important; } }
+  section { border: 1px solid var(--fg-12); padding: 20px; }
+  h2 { font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--fg-60); margin-bottom: 14px; font-weight: 600; }
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
+  .sec-head h2 { margin: 0; }
+
+  label { display: block; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-60); margin-bottom: 6px; }
+  input { width: 100%; background: var(--fg-06); color: var(--fg); border: 1px solid var(--fg-12); padding: 10px 12px; font: inherit; font-size: 16px; border-radius: 0; }
+  input:focus { outline: 1px solid var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .seg { display: flex; border: 1px solid var(--fg-12); }
+  .seg button { flex: 1; background: none; color: var(--fg-60); border: 0; padding: 10px; font: inherit; cursor: pointer; }
+  .seg button.on { background: var(--fg); color: var(--bg); font-weight: 700; }
+
+  .entry { display: grid; grid-template-columns: 22px minmax(0, 1fr) 170px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--fg-12); }
+  .entry .car { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-60); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .entry .car.notag { color: #ff8a7a; }
+  .entry .sw { width: 10px; height: 10px; flex: none; }
+  .entry .car .lbl { overflow: hidden; text-overflow: ellipsis; }
+  .entry input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn { padding: 14px 20px; font: inherit; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--fg-35); background: none; color: var(--fg); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .btn.go { background: var(--fg); color: var(--bg); border-color: var(--fg); font-size: 18px; padding: 16px 32px; }
+  .btn.sm { padding: 8px 12px; font-size: 12px; }
+  .btn.icon { display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; align-self: stretch; }
+  .btn.icon.copied { border-color: #3FB27F; color: #3FB27F; }
+  .btn.danger:hover { border-color: #ff8a7a; color: #ff8a7a; }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+
+  .clock { font-size: 64px; font-weight: 800; font-stretch: 62%; font-variant-numeric: tabular-nums; line-height: 1; }
+  .status-line { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; gap: 16px; flex-wrap: wrap; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-35); font-weight: 500; padding: 6px 8px; }
+  td { padding: 10px 8px; border-top: 1px solid var(--fg-12); font-size: 18px; }
+  td.n, th.n { text-align: right; }
+  td.pos { font-weight: 800; font-size: 24px; font-stretch: 62%; }
+  td.who b { font-weight: 700; }
+  td.who small { display: block; color: var(--fg-60); font-size: 12px; }
+  .adj, .share { display: flex; gap: 6px; justify-content: flex-end; }
+  .adj button { width: 44px; height: 40px; font: inherit; font-size: 18px; font-weight: 700; background: var(--fg-06); border: 1px solid var(--fg-12); color: var(--fg); cursor: pointer; }
+  .adj button:disabled { opacity: 0.3; cursor: default; }
+  .best { color: var(--accent); font-weight: 700; }
+  .inf { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; font-size: 12px; color: var(--accent); }
+  .inf button { font: inherit; font-size: 11px; background: none; border: 1px solid var(--accent); color: var(--accent); padding: 2px 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.08em; }
+  tr.flash-inf td { animation: inf 2s ease-out; }
+  @keyframes inf { from { background: rgba(245, 180, 0, 0.25); } to { background: transparent; } }
+
+  .screens { display: flex; gap: 8px; flex-wrap: wrap; }
+  .screens .btn { padding: 8px 14px; font-size: 12px; }
+  .screens .btn.on { border-color: var(--accent); color: var(--accent); }
+
+  /* cars and transponders */
+  .carrow { display: grid; grid-template-columns: 40px 48px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px 0; border-top: 1px solid var(--fg-12); }
+  .carrow .cid { font-size: 12px; letter-spacing: 0.12em; color: var(--fg-60); white-space: nowrap; }
+  .carrow input.nm { padding: 8px 10px; font-size: 15px; font-weight: 700; min-width: 0; }
+  .carrow .tag { grid-column: 3 / 5; grid-row: 2; }
+  .carrow input[type=color] { width: 40px; height: 40px; padding: 2px; border: 1px solid var(--fg-12); background: none; cursor: pointer; }
+  .carrow .tag { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--fg-60); }
+  .carrow .tag.none { color: #ff8a7a; }
+  .carrow .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .carrow.waiting { background: rgba(245, 180, 0, 0.1); }
+  .carrow.waiting .tag::after { content: ' · pass the car over the loop…'; color: var(--accent); font-family: 'Archivo', system-ui, sans-serif; }
+  .carrow.done { animation: ok 1.6s ease-out; }
+  @keyframes ok { from { background: rgba(63, 178, 127, 0.35); } to { background: transparent; } }
+  .lasttag { margin-top: 12px; font-size: 12px; color: var(--fg-60); font-family: ui-monospace, Menlo, monospace; }
+
+  /* results */
+  .empty { color: var(--fg-60); font-size: 14px; padding: 8px 0; }
+  .heat { margin-bottom: 18px; }
+  .heat-h { padding: 6px 0; } .heat-h small { color: var(--fg-60); margin-left: 6px; }
+  .res-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--fg-12); }
+  .res-row .rp { font-weight: 800; font-size: 22px; font-stretch: 62%; }
+  .res-row small { display: block; color: var(--fg-60); font-size: 12px; }
+  .res-row .ra { display: flex; gap: 8px; align-items: stretch; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--accent); color: var(--bg); padding: 14px 20px; font-weight: 700; opacity: 0; transition: all .3s; pointer-events: none; max-width: 90vw; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #log { margin-top: 16px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--fg-60); max-height: 160px; overflow: auto; white-space: pre-wrap; }
+  #err { color: #ff8a7a; min-height: 20px; margin-top: 8px; }
+
+  /* gear menu */
+  .gear-wrap { position: relative; }
+  .gear { font-size: 18px; padding: 4px 12px; line-height: 1; }
+  .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; background: var(--bg); border: 1px solid var(--fg-12); min-width: 200px; display: flex; flex-direction: column; }
+  .menu[hidden] { display: none; }
+  .menu button { background: none; border: 0; color: var(--fg); font: inherit; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; text-align: left; padding: 12px 16px; cursor: pointer; }
+  .menu button:hover, .menu button:focus-visible { background: var(--fg-06); }
+  /* track settings */
+  /* the whole row selects the track; the icon slot keeps the columns aligned even when empty */
+  .trk-row { display: grid; grid-template-columns: 72px 1fr auto auto; gap: 12px; align-items: center; padding: 8px 10px; margin: 0 -10px; border-top: 1px solid var(--fg-12); border-left: 2px solid transparent; }
+  .trk-row.pickable { cursor: pointer; }
+  .trk-row.pickable:hover { background: var(--fg-06); }
+  .trk-row.active { background: var(--fg-06); border-left-color: var(--accent); }
+  .trk-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .trk-row .tn small { margin-left: 8px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .trk-thumb { width: 72px; height: 44px; display: block; }
+  .trk-row .tn { font-weight: 700; cursor: pointer; }
+  .trk-row .tm { color: var(--fg-60); font-size: 13px; white-space: nowrap; }
+  .trk-row .acts { display: flex; gap: 6px; }
+  .trk-edit { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: center; grid-column: 2 / -1; }
+  .trk-add { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: end; margin-top: 16px; }
+  .trk-empty { color: var(--fg-35); padding: 10px 0; }
+  /* brand settings overlay */
+  .ov { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 24px; }
+  .ov[hidden] { display: none; }
+  .ov .panel { background: var(--bg); border: 1px solid var(--fg-12); padding: 28px; width: min(560px, 100%); max-height: 100%; overflow: auto; }
+  .ov .field { margin-bottom: 16px; }
+  .ov .hint { font-size: 12px; color: var(--fg-35); margin-top: 6px; }
+  .logo-box { display: flex; gap: 14px; align-items: center; }
+  .logo-box .prev { width: 160px; height: 64px; border: 1px dashed var(--fg-35); display: grid; place-items: center; color: var(--fg-35); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; }
+  .logo-box .prev img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .color-row { display: flex; gap: 10px; align-items: center; }
+  .color-row input[type=color] { width: 56px; height: 44px; padding: 2px; }
+  .color-row input[type=text] { width: 140px; font-family: ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="club-title">Mini RC <span>Racing</span><small>operator</small></h1>
+  <div style="display:flex; gap:10px; flex-wrap:wrap">
+    <span class="pill"><span class="dot" id="conn"></span><span id="conn-l">offline</span></span>
+    <span class="pill">phase <span class="phase" id="phase">—</span></span>
+    <span class="pill">source <span id="src">—</span></span>
+    <span class="pill" title="Active track (Track settings)">track <span id="trk-pill">—</span></span>
+    <a class="pill" href="/screen" target="_blank">open big screen ↗</a>
+    <div class="gear-wrap">
+      <button class="pill accent gear" id="gear" aria-label="Settings" aria-haspopup="true" aria-expanded="false">⚙</button>
+      <div class="menu" id="gear-menu" hidden>
+        <button type="button" id="set-open">Brand settings</button>
+        <button type="button" id="trk-open">Track settings</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="layout"></div>
+
+<div class="ov" id="set-ov" hidden>
+  <form class="panel" id="set-form">
+    <div class="sec-head"><h2>Brand settings</h2><button type="button" class="btn sm" id="set-close">Close</button></div>
+    <div class="row2">
+      <div><label>Club name</label><input id="s-name" maxlength="40" placeholder="Mini RC"></div>
+      <div><label>Second line</label><input id="s-tag" maxlength="40" placeholder="Racing"></div>
+    </div>
+    <div class="field"><label>Accent colour</label>
+      <div class="color-row"><input type="color" id="s-accent"><input type="text" id="s-accent-t" maxlength="7"></div>
+    </div>
+    <div class="field"><label>Logo</label>
+      <div class="logo-box">
+        <div class="prev" id="s-logo-prev">no logo</div>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <label class="btn sm" style="margin:0; text-align:center">Choose image…<input type="file" id="s-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+          <button type="button" class="btn sm" id="s-logo-rm">Remove</button>
+        </div>
+      </div>
+      <div class="hint">A PNG with a transparent background, or an SVG, works best. Up to 2 MB. Without a logo, the club name is shown.</div>
+    </div>
+    <div class="btns"><button class="btn primary" type="submit">Save</button><span id="s-msg" class="hint" style="align-self:center"></span></div>
+  </form>
+</div>
+
+<div class="ov" id="trk-ov" hidden>
+  <div class="panel">
+    <div class="sec-head"><h2>Track settings</h2><button type="button" class="btn sm" id="trk-close">Close</button></div>
+    <div class="hint" style="margin:0 0 12px">Click a track to make it active. Reads faster than its minimum lap are ignored: set it just under the fastest possible lap on that track. Changes apply from the next heat.</div>
+    <div id="trk-list"></div>
+    <form class="trk-add" id="trk-add">
+      <div><label for="trk-name">Track name</label><input id="trk-name" maxlength="40" placeholder="Indoor A"></div>
+      <div><label for="trk-min">Min lap (s)</label><input id="trk-min" type="number" step="0.1" min="1" max="60" placeholder="5.0"></div>
+      <button class="btn primary sm" type="submit" style="padding:12px 14px">+ Add track</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="/operator.js"></script>
+</body>
+</html>

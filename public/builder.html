@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track builder · miniRC</title>
+<link rel="stylesheet" href="/base.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js" } }</script>
+<style>
+  body { min-height: 100vh; padding: 20px 24px; font-size: 15px; display: flex; flex-direction: column; gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 22px; font-weight: 800; font-stretch: 125%; text-transform: uppercase; }
+  header h1 small { font-size: 12px; font-weight: 500; letter-spacing: .14em; color: var(--fg-35); margin-left: 8px; font-stretch: 100%; }
+  .status { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-60); }
+  .status b { color: var(--fg); font-weight: 700; }
+  .status .ok { color: #3FB27F; } .status .warn { color: var(--accent); }
+  .btn { padding: 10px 14px; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--fg-35); background: none; color: var(--fg); cursor: pointer; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+  .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .btn.on { border-color: var(--accent); color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; flex: 1; min-height: 0; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { border: 1px solid var(--fg-12); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  h2 { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--fg-60); font-weight: 600; }
+  #map3d { width: 100%; height: 62vh; min-height: 320px; background: #141415; }
+  #map { width: 100%; height: 62vh; min-height: 320px; background: #141415; touch-action: none; user-select: none; } /* fixed box; the drawing is fitted inside it */
+  .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .view { display: flex; align-items: center; gap: 16px; }
+  .seg { display: flex; gap: 6px; }
+  .btn.sm { padding: 7px 11px; }
+  .sec-head label { display: flex; gap: 8px; align-items: center; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-60); }
+  /* same look as the app's buttons: square, thin border, uppercase; own chevron instead of the system one */
+  select { appearance: none; -webkit-appearance: none; border-radius: 0; background-color: transparent; color: var(--fg); border: 1px solid var(--fg-35); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 9px 34px 9px 12px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23F2F0EC' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; }
+  select:hover { border-color: var(--fg); }
+  select:focus { outline: none; }
+  select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  select option { background: var(--bg); color: var(--fg); text-transform: none; }
+  .hint { font-size: 12px; color: var(--fg-35); }
+  #mini { width: 100%; height: auto; background: var(--fg-06); touch-action: none; user-select: none; cursor: crosshair; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tools-row { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tools-row .btn { display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 6px; }
+  .tools-row svg { display: block; }
+  .size { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--fg-60); text-transform: uppercase; letter-spacing: .08em; }
+  .size .btn { padding: 4px 9px; }
+  /* summary under the track: size, total pieces, then each kind of piece. All left-aligned, no boxes. */
+  .summary { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 16px; text-align: left; }
+  .pieces-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 32px; }
+  .summary[data-empty] .pieces-row { display: none; }
+  .stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .stat span { font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--fg-35); }
+  .stat b { font-size: 20px; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg); }
+  .stat b small { font-size: 12px; font-weight: 600; color: var(--fg-60); margin-left: 3px; }
+  .stat b em { font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--fg-35); margin-left: 8px; }
+  .summary[data-empty] .stat b { font-size: 13px; font-weight: 600; color: var(--fg-60); letter-spacing: .06em; text-transform: uppercase; }
+  .parts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+  .chip { display: flex; align-items: center; gap: 8px; }
+  .chip svg { width: 40px; height: 40px; flex: none; }
+  .chip i { font-style: normal; font-size: 13px; color: var(--fg-35); }
+  .chip b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .bump { animation: bump .45s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .bump { animation: none; } }
+  #notice { min-height: 18px; font-size: 13px; color: var(--accent); }
+  #err { min-height: 18px; font-size: 13px; color: #ff8a7a; }
+  .ghost { position: fixed; pointer-events: none; z-index: 10; opacity: .8; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Track <small>builder</small></h1>
+  <div class="tools">
+    <span class="status" id="conn">offline</span>
+    <a class="btn" id="b-assembly" href="#" target="_blank" title="Parts list and build steps of the saved track">Assembly ↗</a>
+    <button class="btn primary" id="b-save" disabled>Save</button>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="sec-head">
+      <div class="view">
+        <h2>Track</h2>
+        <div class="seg" role="group" aria-label="view">
+          <button class="btn sm on" id="v-2d" title="Flat plan (edit the finish line here)">2D</button>
+          <button class="btn sm" id="v-iso" title="Isometric view">ISO</button>
+          <button class="btn sm" id="v-3d" title="3D view: camera circling the track">3D</button>
+          <button class="btn sm" id="v-rot" title="Turn the isometric view 90°" hidden>⟳</button>
+        </div>
+      </div>
+      <label>Modules
+        <select id="brand" title="The module system: sets the measurements, the pieces drawn and (later) the 3D view">
+        </select>
+      </label>
+    </div>
+    <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="map3d" hidden></div>
+    <div class="summary" id="summary">
+      <div class="stat size"><span>Size</span><b id="dims"></b></div>
+      <div class="pieces-row">
+        <div class="stat total"><span>Pieces</span><b id="total">0</b></div>
+        <div class="parts" id="parts"></div>
+      </div>
+    </div>
+    <div id="notice"></div>
+  </section>
+  <section>
+    <h2>Draw</h2>
+    <svg id="mini" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="tools tools-row">
+      <button class="btn" id="b-undo" title="Undo (Cmd/Ctrl+Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a4 4 0 0 1 0 8h-2"/></svg></button>
+      <button class="btn" id="b-redo" title="Redo (Shift+Cmd/Ctrl+Z)" aria-label="Redo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.5 6.5h-7a4 4 0 0 0 0 8h2"/></svg></button>
+      <button class="btn" id="b-erase" title="Eraser (or hold Alt/Option while dragging)" aria-label="Eraser"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 2.6a1.4 1.4 0 0 1 2 0l2.2 2.2a1.4 1.4 0 0 1 0 2L7.6 12.6H4.4L2.6 10.8a1.4 1.4 0 0 1 0-2z"/><path d="m5.8 5.9 4.3 4.3"/><path d="M7.6 12.6h6"/></svg></button>
+      <button class="btn" id="b-clear">Clear</button>
+    </div>
+    <div id="err"></div>
+  </section>
+</main>
+<script type="module" src="/builder.js"></script>
+</body>
+</html>

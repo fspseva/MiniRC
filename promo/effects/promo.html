@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family:'Archivo'; src:url('archivo-latin.woff2') format('woff2'); font-weight:100 900; font-stretch:62% 125%; }
+:root { --bg:#0B0B0C; --fg:#F2F0EC; --acc:#F5B400; --p60:rgba(242,240,236,.62); --p35:rgba(242,240,236,.38); --p12:rgba(242,240,236,.12); }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:1200px; height:900px; overflow:hidden; color:var(--fg); font-family:'Archivo',system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+  background: radial-gradient(1100px 420px at 50% 64%, #1c1a14 0%, #0d0d0e 55%, #08080a 100%); }
+.top { position:absolute; left:56px; right:56px; top:48px; display:flex; align-items:flex-end; justify-content:space-between; gap:40px; }
+.pill { display:inline-block; font-size:11px; letter-spacing:.1em; white-space:nowrap; text-transform:uppercase; font-weight:700; color:var(--acc); border:1.5px solid var(--acc); border-radius:99px; padding:7px 13px 6px; }
+h1 { font-size:96px; font-weight:900; font-stretch:62%; line-height:.86; text-transform:uppercase; margin-top:18px; white-space:nowrap; }
+h1 span { color:var(--acc); }
+.sub { font-size:19px; line-height:1.42; color:var(--p60); max-width:430px; padding-bottom:6px; }
+.sub b { color:var(--fg); font-weight:600; }
+/* ---------- stage ---------- */
+.stage { position:absolute; left:0; right:0; top:178px; height:560px; perspective:1700px; perspective-origin:60% 45%; }
+.floor { position:absolute; left:-100px; right:-100px; top:448px; height:200px;
+  background: radial-gradient(700px 120px at 50% 0%, rgba(245,180,0,.10), transparent 70%); }
+.wall { position:absolute; left:50%; top:20px; width:984px; margin-left:-530px; display:grid; grid-template-columns:repeat(3, 312px); gap:20px 24px;
+  transform: rotateY(-17deg) rotateX(3deg) translateZ(-40px); transform-origin: 50% 100%;
+  -webkit-box-reflect: below 6px linear-gradient(transparent 80%, rgba(255,255,255,.22)); }
+.p .cap { font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:var(--p60); margin-bottom:9px; white-space:nowrap; }
+.p .cap b { color:var(--acc); margin-right:8px; }
+.p .scr { width:312px; height:176px; border-radius:6px; overflow:hidden; background:#000;
+  box-shadow: 0 0 0 1px rgba(242,240,236,.16), 0 24px 50px rgba(0,0,0,.75); }
+.p .scr img { width:100%; height:100%; object-fit:cover; display:block; }
+/* ---------- features ---------- */
+ul { position:absolute; left:56px; right:56px; top:722px; list-style:none; display:grid; grid-template-columns: repeat(4, 1fr); gap:14px 26px; }
+li { position:relative; padding-left:18px; font-size:14.5px; line-height:1.35; color:var(--p60); }
+li::before { content:''; position:absolute; left:0; top:.42em; width:7px; height:7px; background:var(--acc); }
+li b { color:var(--fg); font-weight:600; display:block; }
+.foot { position:absolute; left:56px; right:56px; bottom:0; height:58px; border-top:1px solid var(--p12); display:flex; align-items:center; justify-content:space-between; font-size:13.5px; color:var(--p35); }
+.foot .url { color:var(--fg); font-weight:700; font-size:17px; } .foot .url span { color:var(--acc); }
+</style></head><body>
+<div class="top">
+  <div><div class="pill">Free community project · feedback welcome</div><h1>Mini RC <span>Lite</span></h1></div>
+  <p class="sub">Lap timing and a big-screen race display for <b>small RC clubs and indoor tracks</b>. One computer, one TV, no internet.</p>
+</div>
+<div class="stage">
+    <div class="floor"></div>
+  <div class="wall">
+    <div class="p"><div class="cap"><b>01</b>Countdown</div><div class="scr"><img src="0004.jpg"></div></div>
+    <div class="p"><div class="cap"><b>02</b>Overtake</div><div class="scr"><img src="0061.jpg"></div></div>
+    <div class="p"><div class="cap"><b>03</b>Last lap</div><div class="scr"><img src="0296.jpg"></div></div>
+    <div class="p"><div class="cap"><b>04</b>Chequered flag</div><div class="scr"><img src="0349.jpg"></div></div>
+    <div class="p"><div class="cap"><b>05</b>Flag sweep</div><div class="scr"><img src="0386.jpg"></div></div>
+    <div class="p"><div class="cap"><b>06</b>Podium</div><div class="scr"><img src="0421.jpg"></div></div>
+  </div>
+</div>
+<ul>
+  <li><b>Live big screen</b>positions, gaps, last and best laps</li>
+  <li><b>Race or qualify</b>timed, first to N laps, best lap</li>
+  <li><b>Up to 10 cars</b>transponders registered on screen</li>
+  <li><b>EasyLAP USB</b>Kyosho IC Tag reader: experimental</li>
+  <li><b>Missed laps recovered</b>from each car's pace, with undo</li>
+  <li><b>Your club look</b>name, logo and accent colour</li>
+  <li><b>Result image</b>per heat, ready to share</li>
+  <li><b>Built-in simulator</b>offline, no accounts</li>
+</ul>
+<div class="foot"><div class="url">mini-rc-lite<span>.vercel.app</span></div><div>Windows &amp; macOS · MIT license · Independent project, not affiliated with any manufacturer</div></div>
+</body></html>

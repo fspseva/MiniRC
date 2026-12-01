@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly · miniRC</title>
+<link rel="stylesheet" href="/base.css">
+<style>
+  /* A build sheet: light like paper, so it prints as it looks. */
+  :root { --paper: #F7F6F3; --ink: #161616; --ink-60: rgba(22, 22, 22, .6); --ink-35: rgba(22, 22, 22, .35); --ink-12: rgba(22, 22, 22, .12); }
+  html, body { background: var(--paper); color: var(--ink); }
+  body { padding: 28px 32px 48px; max-width: 1280px; margin: 0 auto; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+  h1 small { font-size: 13px; font-weight: 600; letter-spacing: .2em; color: var(--ink-60); margin-left: 10px; }
+  .meta { margin-top: 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-60); font-variant-numeric: tabular-nums; }
+  .meta b { color: var(--ink); }
+  .actions { display: flex; gap: 8px; }
+  .btn { padding: 10px 14px; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--ink); background: none; color: var(--ink); cursor: pointer; text-decoration: none; }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  h2 { display: flex; align-items: baseline; gap: 12px; font-size: 13px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; margin: 34px 0 14px; }
+  h2 span { font-size: 12px; letter-spacing: .08em; color: var(--ink-60); font-weight: 600; }
+  h2 span b { color: var(--ink); }
+  .parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .part { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 12px; border: 1px solid var(--ink-12); background: #fff; padding: 10px 12px; }
+  .part svg { width: 72px; height: 72px; display: block; }
+  .part .name { font-size: 13px; font-weight: 700; }
+  .part .code { font-size: 11px; color: var(--ink-60); letter-spacing: .06em; margin-top: 2px; }
+  .part .qty { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .part .qty::before { content: '×'; font-size: 14px; font-weight: 600; color: var(--ink-35); margin-right: 2px; }
+  .total { margin-top: 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-60); }
+  .total b { color: var(--ink); }
+  .plan { background: #fff; border: 1px solid var(--ink-12); padding: 16px; }
+  .plan svg { display: block; width: 100%; height: auto; max-height: 78vh; }
+  .note { font-size: 12px; color: var(--ink-60); margin-top: 8px; line-height: 1.5; }
+  #empty { margin-top: 40px; font-size: 15px; color: var(--ink-60); }
+  /* Print: one A4 landscape page. The map takes the most room on the left; the parts list is a column on the right. */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    html, body { background: #fff; }
+    body { padding: 0; max-width: none; height: 190mm; display: flex; flex-direction: column; overflow: hidden; }
+    header { padding-bottom: 3mm; }
+    h1 { font-size: 20px; }
+    .actions { display: none; }
+    #sheet:not([hidden]) { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 62mm; grid-template-rows: auto auto 1fr; column-gap: 8mm;
+      grid-template-areas: "map ph" "map parts" "map total"; margin-top: 4mm; }
+    #sheet > h2 { grid-area: ph; margin: 0 0 3mm; }
+    #parts { grid-area: parts; grid-template-columns: 1fr; gap: 2.5mm; }
+    #total { grid-area: total; }
+    #sheet > section { grid-area: map; display: flex; flex-direction: column; min-height: 0; }
+    #sheet > section > h2 { display: none; }
+    .plan { flex: 1; min-height: 0; padding: 2mm; border: 0; display: flex; align-items: center; justify-content: center; }
+    .plan svg { width: 100%; height: 100%; max-height: none; }
+    .note { margin-top: 2mm; font-size: 9px; }
+    .part { padding: 2mm 3mm; grid-template-columns: 14mm 1fr auto; gap: 3mm; break-inside: avoid; }
+    .part svg { width: 14mm; height: 14mm; }
+    .part .name { font-size: 11px; }
+    .part .qty { font-size: 18px; }
+    /* a track taller than wide prints on a portrait page: the map on top, the parts in a row under it */
+    html[data-shape=tall] body { height: 275mm; }
+    html[data-shape=tall] #sheet:not([hidden]) { grid-template-columns: 1fr; grid-template-rows: 1fr auto auto auto;
+      grid-template-areas: "map" "ph" "parts" "total"; }
+    html[data-shape=tall] #sheet > h2 { margin: 4mm 0 2mm; }
+    html[data-shape=tall] #parts { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Assembly</h1>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="actions">
+    <a class="btn" id="b-back" href="/builder">Back to builder</a>
+    <button class="btn primary" id="b-print" title="Print, or save as PDF from the print dialog">Print / PDF</button>
+  </div>
+</header>
+<div id="empty" hidden></div>
+<main id="sheet" hidden>
+  <h2>Parts list <span id="parts-sub"></span></h2>
+  <div class="parts" id="parts"></div>
+  <div class="total" id="total"></div>
+
+  <section class="page">
+    <h2>Assembly map</h2>
+    <div class="plan" id="map"></div>
+  </section>
+</main>
+<script type="module" src="/assembly.js"></script>
+</body>
+</html>

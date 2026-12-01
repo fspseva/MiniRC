@@ -1,0 +1,182 @@
+// Next heat: name, race format, time or laps, drivers per car → Send to grid. Shown small on the Big screen.
+
+import { esc } from '/client.js';
+import { isLive } from '../ui.js';
+
+const HTML = `
+  <div class="sec-head">
+    <h2>Next heat</h2>
+    <button class="btn sm" id="b-reset" title="clears the drivers and bumps the heat number; the current heat is not touched">New heat</button>
+  </div>
+  <div class="row2">
+    <div><label>Name</label><input id="heatName" value="Heat 1"></div>
+    <div><label>Type</label><div class="seg" id="kind"></div></div>
+  </div>
+  <div class="row2">
+    <div id="f-mode"><label>Mode</label>
+      <div class="seg" id="mode"><button data-v="time" class="on">Time</button><button data-v="laps">Laps</button></div>
+    </div>
+    <div id="f-min"><label>Minutes</label><input id="minutes" type="number" min="1" max="60" value="5"></div>
+    <div id="f-laps" hidden><label>Laps</label><input id="laps" type="number" min="1" max="500" value="20"></div>
+  </div>
+
+  <h2 style="margin-top:20px">Drivers · car</h2>
+  <div id="entries"></div>
+
+  <div class="btns">
+    <button class="btn primary" id="b-grid">Send to grid →</button>
+    <button class="btn" id="b-fill">Fill test names</button>
+  </div>
+  <div id="err"></div>`;
+
+const KEY = 'minirc.operator';
+const TEST_NAMES = ['Alex Morgan', 'Sam Carter', 'Jamie Lee', 'Chris Novak', 'Taylor Reed', 'Jordan Blake', 'Casey Ford', 'Riley Shaw', 'Drew Park', 'Robin Hale'];
+
+export default {
+  id: 'next-heat',
+  mount(el, ctx) {
+    el.innerHTML = HTML;
+    const $ = (id) => el.querySelector(`#${id}`);
+    const form = { kind: 'race', mode: 'time' };
+    let formats = [{ id: 'race', label: 'Race', modes: ['time', 'laps'] }];
+    let carsKey = '';
+    let pendingAdvance = null;
+
+    const fmt = () => formats.find((f) => f.id === form.kind) ?? formats[0];
+    /** The mode actually used: the chosen one if the format supports it, otherwise its first. */
+    const mode = () => (fmt().modes.includes(form.mode) ? form.mode : fmt().modes[0]);
+
+    // ---------- type (race format) and mode ----------
+    function renderKinds() {
+      $('kind').innerHTML = formats.map((f) => `<button data-v="${esc(f.id)}" class="${f.id === form.kind ? 'on' : ''}">${esc(f.label)}</button>`).join('');
+    }
+    function seg(id, key) {
+      $(id).addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        form[key] = b.dataset.v;
+        $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+        syncMode(); save();
+      });
+    }
+    seg('kind', 'kind');
+    seg('mode', 'mode');
+    function syncMode() {
+      $('f-mode').hidden = fmt().modes.length < 2;
+      const laps = mode() === 'laps';
+      $('f-min').hidden = laps;
+      $('f-laps').hidden = !laps;
+    }
+    const setSeg = (id, v) => $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === v));
+
+    // ---------- drivers ----------
+    /** One row per car. Rebuilt when cars change; typed names are kept. */
+    function buildEntries(cars) {
+      const typed = readRows();
+      $('entries').innerHTML = cars.length ? cars.map((c) => `
+        <div class="entry" data-car="${esc(c.id)}">
+          <input type="checkbox" checked>
+          <input class="driver" placeholder="Driver name" autocomplete="off">
+          <div class="car ${c.tag ? '' : 'notag'}" title="${c.tag ? esc(c.name) : 'this car has no transponder yet'}"><span class="sw" style="background:${esc(c.color)}"></span><span class="lbl">Car ${esc(c.id)} · ${esc(c.name)}</span></div>
+        </div>`).join('') : '<div class="empty">Add cars below first.</div>';
+      load(typed.length ? typed : null);
+    }
+    $('entries').addEventListener('input', save);
+    $('entries').addEventListener('change', save);
+
+    const rows = () => [...el.querySelectorAll('.entry')];
+    const readRows = () => rows().map((r) => ({ car: r.dataset.car, on: r.querySelector('input[type=checkbox]').checked, driver: r.querySelector('.driver').value }));
+    const chosen = () => rows()
+      .filter((r) => r.querySelector('input[type=checkbox]').checked)
+      .map((r) => ({ carId: r.dataset.car, driver: r.querySelector('.driver').value.trim() }))
+      .filter((e) => e.driver);                 // a car without a driver sits this heat out
+
+    function readForm() {
+      const entries = chosen();
+      if (!entries.length) throw new Error('Add at least one driver.');
+      return {
+        heatName: $('heatName').value.trim() || 'Heat',
+        kind: fmt().id,
+        mode: mode(),
+        durationMs: Math.max(1, Number($('minutes').value) || 5) * 60_000,
+        laps: Math.max(1, Number($('laps').value) || 20),
+        entries,
+      };
+    }
+
+    // ---------- kept in the browser between visits ----------
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ ...form, heatName: $('heatName').value, minutes: $('minutes').value, laps: $('laps').value, entries: readRows() }));
+      } catch {}
+      queueNext();
+    }
+    function load(rowsIn) {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
+      if (d) {
+        form.kind = d.kind ?? 'race'; form.mode = d.mode ?? 'time';
+        setSeg('kind', form.kind); setSeg('mode', form.mode); syncMode();
+        $('heatName').value = d.heatName ?? 'Heat 1';
+        $('minutes').value = d.minutes ?? 5; $('laps').value = d.laps ?? 20;
+      }
+      for (const e of rowsIn ?? d?.entries ?? []) {
+        const r = el.querySelector(`.entry[data-car="${CSS.escape(e.car)}"]`); if (!r) continue;
+        r.querySelector('input[type=checkbox]').checked = e.on;
+        r.querySelector('.driver').value = e.driver ?? '';
+      }
+    }
+    ['heatName', 'minutes', 'laps'].forEach((id) => $(id).addEventListener('input', save));
+
+    // ---------- next heat → big screen (footer) ----------
+    let nextT;
+    function queueNext() { clearTimeout(nextT); nextT = setTimeout(sendNext, 300); }
+    const sendNext = () => ctx.send({ type: 'nextHeat', next: { heatName: $('heatName').value.trim(), entries: chosen() } }, { quiet: true });
+
+    $('b-fill').onclick = () => {
+      rows().forEach((r, i) => {
+        r.querySelector('input[type=checkbox]').checked = true;
+        r.querySelector('.driver').value = TEST_NAMES[i] ?? `Driver ${i + 1}`;
+      });
+      save();
+    };
+    $('b-grid').onclick = () => {
+      try {
+        const cfg = readForm();
+        pendingAdvance = cfg.heatName;
+        ctx.send({ type: 'configure', config: cfg });
+      } catch (e) { $('err').textContent = e.message; }
+    };
+    $('b-reset').onclick = () => {
+      // Only the setup: clears drivers and bumps the number. The current heat keeps going.
+      el.querySelectorAll('.entry .driver').forEach((d) => { d.value = ''; });
+      const cur = ctx.state?.config?.heatName ?? $('heatName').value;
+      const m = cur.match(/^(.*?)(\d+)$/);
+      if (m) $('heatName').value = `${m[1]}${Number(m[2]) + 1}`;
+      $('err').textContent = '';
+      save();
+    };
+
+    // ---------- server ----------
+    ctx.on('hello', (h) => {
+      if (h.formats?.length) formats = h.formats;
+      if (!formats.some((f) => f.id === form.kind)) form.kind = formats[0].id;
+      renderKinds(); syncMode();
+      queueNext(); // the server may have restarted: resend the next heat
+    });
+    ctx.on('state', (s) => {
+      if (pendingAdvance && s.phase === 'grid' && s.config?.heatName === pendingAdvance) {
+        pendingAdvance = null;
+        setTimeout(() => $('b-reset').click(), 0); // the form becomes the next heat
+      }
+      const key = JSON.stringify(s.cars);
+      if (key !== carsKey) { carsKey = key; buildEntries(s.cars); }
+      // the form stays free during a race; it just can't be sent to the grid
+      $('b-grid').disabled = isLive(s);
+      $('b-grid').title = isLive(s) ? 'wait for the current heat to finish' : '';
+    });
+    ctx.on('send', () => { $('err').textContent = ''; });
+    ctx.on('error', (m) => { pendingAdvance = null; $('err').textContent = m; });
+
+    renderKinds();
+  },
+};

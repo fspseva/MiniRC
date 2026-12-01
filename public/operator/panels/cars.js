@@ -1,0 +1,98 @@
+// Cars & transponders: the fleet, colours and names, registering a transponder, last tag read.
+
+import { esc } from '/client.js';
+import { isLive, confirmTwice } from '../ui.js';
+
+const HTML = `
+  <div class="sec-head">
+    <h2>Cars &amp; transponders · <span id="car-count">0</span></h2>
+    <button class="btn sm" id="b-addcar">+ Add car</button>
+  </div>
+  <div id="cars"></div>
+  <div class="lasttag" id="lasttag">No transponder read yet.</div>`;
+
+export default {
+  id: 'cars',
+  mount(el, ctx) {
+    el.innerHTML = HTML;
+    const $ = (id) => el.querySelector(`#${id}`);
+    let registering = null;
+    let justRegistered = null;
+    let maxCars = 10;
+    let carsKey = '';
+
+    function renderCars() {
+      const state = ctx.state;
+      if (!state) return;
+      const busy = isLive(state);
+      $('car-count').textContent = state.cars.length;
+      $('b-addcar').disabled = busy || state.cars.length >= maxCars;
+      $('b-addcar').title = state.cars.length >= maxCars ? `up to ${maxCars} cars` : '';
+      // don't redraw while the operator is typing a car name
+      if (document.activeElement?.closest?.('#cars input[type=text]')) return;
+      $('cars').innerHTML = state.cars.length ? state.cars.map((c) => {
+        const waiting = registering === c.id;
+        const cls = waiting ? 'waiting' : justRegistered === c.id ? 'done' : '';
+        return `
+        <div class="carrow ${cls}" data-car="${esc(c.id)}">
+          <input type="color" value="${esc(c.color)}" title="car colour">
+          <b class="cid">CAR ${esc(c.id)}</b>
+          <input class="nm" type="text" value="${esc(c.name)}" maxlength="30" aria-label="car name">
+          <div class="acts">
+            ${waiting
+              ? '<button class="btn sm" data-cancel>Cancel</button>'
+              : `<button class="btn sm" data-reg ${busy || registering ? 'disabled' : ''}>${c.tag ? 'Re-register' : 'Register transponder'}</button>`}
+            <button class="btn sm danger" data-rm ${busy ? 'disabled' : ''} title="remove this car">✕</button>
+          </div>
+          <div class="tag ${c.tag ? '' : 'none'}">${c.tag ? `transponder ${esc(c.tag)}` : 'no transponder'}</div>
+        </div>`;
+      }).join('') : '<div class="empty">No cars yet. Add one, then register its transponder.</div>';
+      justRegistered = null;
+    }
+
+    $('cars').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const id = b.closest('.carrow').dataset.car;
+      if ('reg' in b.dataset) ctx.send({ type: 'register', carId: id });
+      else if ('cancel' in b.dataset) ctx.send({ type: 'cancelRegister' });
+      else if ('rm' in b.dataset) {
+        const car = ctx.state.cars.find((c) => c.id === id);
+        if (confirmTwice(b, `Click again to remove car ${id} (${car?.name})`)) ctx.send({ type: 'removeCar', carId: id });
+      }
+    });
+    $('cars').addEventListener('change', (e) => {
+      const row = e.target.closest('.carrow'); if (!row) return;
+      if (e.target.type === 'color') ctx.send({ type: 'editCar', carId: row.dataset.car, color: e.target.value });
+      if (e.target.type === 'text') { ctx.send({ type: 'editCar', carId: row.dataset.car, name: e.target.value }); e.target.blur(); }
+    });
+    $('cars').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.type === 'text') e.target.blur(); });
+    $('cars').addEventListener('focusout', () => setTimeout(renderCars, 0));
+    $('b-addcar').onclick = () => ctx.send({ type: 'addCar' });
+
+    let tagTimer;
+    function showTag(m) {
+      const label = () => {
+        const car = ctx.state?.cars.find((c) => c.id === m.carId);
+        const ago = Math.max(0, Math.round((Date.now() - m.t) / 1000));
+        return `Last transponder read: ${m.tag} → ${car ? `car ${car.id} · ${car.name}` : 'NOT REGISTERED'} (${ago} s ago)`;
+      };
+      $('lasttag').textContent = label();
+      clearInterval(tagTimer);
+      tagTimer = setInterval(() => { $('lasttag').textContent = label(); }, 1000);
+    }
+
+    ctx.on('hello', (h) => {
+      maxCars = h.maxCars ?? maxCars;
+      registering = h.registering;
+      if (h.lastTag) showTag(h.lastTag);
+      renderCars();
+    });
+    ctx.on('state', (s) => {
+      const key = JSON.stringify(s.cars);
+      if (key !== carsKey) { carsKey = key; renderCars(); }
+    });
+    ctx.on('registering', (m) => { registering = m.carId; renderCars(); });
+    ctx.on('registered', (m) => { registering = null; justRegistered = m.carId; renderCars(); });
+    ctx.on('tag', showTag);
+  },
+};

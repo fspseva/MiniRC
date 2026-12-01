@@ -1,0 +1,32 @@
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+}
+
+/* --accent is replaced by the club colour set in the operator (Club settings). */
+:root {
+  --bg: #0B0B0C;
+  --fg: #F2F0EC;
+  --accent: #F5B400;
+  --fg-60: rgba(242, 240, 236, 0.6);
+  --fg-35: rgba(242, 240, 236, 0.35);
+  --fg-12: rgba(242, 240, 236, 0.12);
+  --fg-06: rgba(242, 240, 236, 0.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tnum { font-variant-numeric: tabular-nums; }
+.cond { font-stretch: 62%; }
+.wide { font-stretch: 125%; }
