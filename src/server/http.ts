@@ -2,6 +2,8 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { hostname } from 'node:os';
+import { isIP } from 'node:net';
 import { extname, join, normalize } from 'node:path';
 
 export type Route = (req: IncomingMessage, res: ServerResponse, url: URL) => void | Promise<void>;
@@ -24,6 +26,32 @@ export async function readJson(req: IncomingMessage, limit = 20_000) {
     if (body.length > limit) throw new Error('request too large');
   }
   return JSON.parse(body || '{}');
+}
+
+// ---------- only this app's own pages may use it ----------
+// The Operator's browser may have other websites open. Without these checks, any of them could send commands
+// to the app (fake form posts, a WebSocket to localhost, DNS rebinding). Tablets on the network keep working:
+// they open the app by its IP address, so Origin and Host match.
+
+const LOCAL_SUFFIXES = ['.local', '.lan', '.home', '.home.arpa', '.internal', '.localdomain'];
+
+/** Host header names this computer: an IP address, localhost, its own name, or a local-network name. */
+export function allowedHost(host: string | undefined): boolean {
+  if (!host) return false;
+  const name = host.replace(/:\d+$/, '').replace(/^\[(.*)\]$/, '$1').toLowerCase();
+  if (isIP(name) || name === 'localhost' || name.endsWith('.localhost')) return true;
+  const me = hostname().toLowerCase();
+  if (name === me || name === me.split('.')[0]) return true;
+  return LOCAL_SUFFIXES.some((s) => name.endsWith(s));
+}
+
+/** Why a request from a browser must be refused, or null if it comes from this app's own pages. */
+export function refuse(req: IncomingMessage): string | null {
+  if (!allowedHost(req.headers.host)) return 'unknown host';
+  const origin = req.headers.origin;
+  if (origin === undefined) return null;            // not sent by a page in a browser (curl, tools, the Electron app's server)
+  try { if (new URL(origin).host === req.headers.host) return null; } catch {}
+  return 'request from another website';
 }
 
 export class Http {
@@ -49,7 +77,14 @@ export class Http {
 
   handle = async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? '/', 'http://x');
+    const why = refuse(req);
+    if (why) { json(res, 403, { ok: false, error: why }); return; }
     if (url.pathname.startsWith('/api/')) {
+      // a JSON body can't be sent by a plain form on another site without the browser asking first
+      if (req.method !== 'GET' && !String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+        json(res, 415, { ok: false, error: 'send JSON (content-type: application/json)' });
+        return;
+      }
       const fn = this.routes.get(`${req.method} ${url.pathname}`);
       if (!fn) { json(res, 404, { ok: false, error: 'unknown route' }); return; }
       try { await fn(req, res, url); }

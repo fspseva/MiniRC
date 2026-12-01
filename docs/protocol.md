@@ -12,6 +12,15 @@ side: reconnects, clock offset, routing by `type`.
 - The server sends `hello` with `protocol: 1`. Breaking changes to this page bump that number; adding a new
   message type or a new field is not a breaking change, so clients must ignore what they don't know.
 
+## Who may connect
+
+Only the app's own pages. Other websites open in the same browser are refused (`src/server/http.ts`, `refuse`):
+- **WebSocket and HTTP:** if the browser sends an `Origin` header, it must match the `Host` the page was
+  opened at. Tools that send no `Origin` (curl, scripts) are allowed.
+- **Host** must be an IP address, `localhost`, this computer's name or a local-network name (`.local`, `.lan`,
+  `.home`, `.home.arpa`, `.internal`). Tablets open the app by IP address, so they keep working.
+- **POST/PUT/DELETE** to `/api/` must send `content-type: application/json` (otherwise 415).
+
 ## On connect
 The server sends, in this order: `state`, `settings`, `tracks`, `hello`.
 

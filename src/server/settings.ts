@@ -51,7 +51,9 @@ export async function setupSettings(ctx: ServerContext) {
   http.route('GET /api/logo', async (_req, res) => {
     const body = settings.logo ? await storage.readFile(settings.logo) : null;
     if (!body) { res.writeHead(404).end(); return; }
-    res.writeHead(200, { 'content-type': MIME[extname(settings.logo!)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
+    // an SVG logo is shown as an image only: no scripts, even if someone opens it directly
+    res.writeHead(200, { 'content-type': MIME[extname(settings.logo!)] ?? 'application/octet-stream', 'cache-control': 'no-cache',
+      'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox", 'x-content-type-options': 'nosniff' });
     res.end(body);
   });
   hub.onConnect((send) => send({ type: 'settings', settings: publicSettings() }));

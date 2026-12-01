@@ -1,7 +1,7 @@
 // WebSocket hub: connected screens, broadcasts, and the command table.
 // Every module registers the commands it handles; a command name can only be taken once.
 
-import type { Server } from 'node:http';
+import type { IncomingMessage, Server } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 
 /** A command handler. Throwing sends { type: 'error', message } back to that client. */
@@ -27,8 +27,9 @@ export class Hub {
     for (const ws of this.clients) if (ws.readyState === ws.OPEN) ws.send(text);
   }
 
-  attach(server: Server) {
-    const wss = new WebSocketServer({ server, path: '/ws' });
+  /** refuse(req) → a reason to turn the connection away (e.g. it comes from another website), or null. */
+  attach(server: Server, refuse: (req: IncomingMessage) => string | null = () => null) {
+    const wss = new WebSocketServer({ server, path: '/ws', verifyClient: ({ req }: { req: IncomingMessage }) => refuse(req) === null });
     wss.on('connection', (ws) => {
       this.clients.add(ws);
       const send = (msg: object) => { if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg)); };

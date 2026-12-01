@@ -29,7 +29,7 @@ import { SINKS } from './sinks/index.ts';
 import { FORMATS } from './formats/index.ts';
 import { EXTENSIONS } from './extensions/index.ts';
 import { Hub } from './server/hub.ts';
-import { Http, json } from './server/http.ts';
+import { Http, json, refuse } from './server/http.ts';
 import { Events, type ServerContext } from './server/context.ts';
 import { loadCars, setupCars } from './server/cars.ts';
 import { setupRace } from './server/race.ts';
@@ -136,7 +136,7 @@ process.on('SIGINT', async () => {
 
 // ---------- start ----------
 const server = createServer(http.handle);
-hub.attach(server);
+hub.attach(server, refuse);   // only this app's own pages may connect (see refuse in server/http.ts)
 await openSource(ctx, sourcePlugin, IN_APP);
 
 server.listen(config.httpPort, () => {
