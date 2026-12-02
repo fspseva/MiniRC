@@ -21,7 +21,7 @@ export function setupCars(ctx: ServerContext) {
   let registering: { carId: string; since: number } | null = null;
   let lastTag: { tag: string; carId: string | null; t: number } | null = null;
 
-  const pushState = () => hub.broadcast({ type: 'state', state: engine.snapshot() });
+  const pushState = () => hub.broadcast({ type: 'state', state: engine.snapshot() }, 'public');
   const saveCars = () => storage.writeDoc('cars', JSON.stringify(cars, null, 2) + '\n');
   const carsChanged = () => saveCars().then(pushState).catch((e) => log(`could not save cars: ${(e as Error).message}`));
   const notLive = (what: string) => { if (ctx.isLive()) throw new Error(`Can't ${what} during a race.`); };
@@ -87,6 +87,9 @@ export function setupCars(ctx: ServerContext) {
     const car = findCar(msg.carId);
     if (typeof msg.name === 'string' && msg.name.trim()) car.name = msg.name.trim().slice(0, 30);
     if (HEX.test(msg.color)) car.color = msg.color;
+    // second livery colour: a colour, or null to go back to one colour
+    if (msg.color2 === null) delete car.color2;
+    else if (HEX.test(msg.color2)) car.color2 = msg.color2;
     carsChanged();
   });
   hub.command('clearTag', (msg) => {

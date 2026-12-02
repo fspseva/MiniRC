@@ -1,4 +1,4 @@
-import { connect, esc, fmtLap, fmtClock, displayName } from '/client.js';
+import { connect, esc, fmtLap, fmtClock, displayName, carLabel, livery } from '/client.js';
 import { drawTransitionFlag, drawRowFlag, FLAG_MS, FLAG_SWAP_MS, ROW_FLAG_PAD } from '/screen-fx.js';
 import { createConfetti } from '/confetti.js';
 
@@ -54,9 +54,13 @@ addEventListener('dblclick', () => document.documentElement.requestFullscreen?.(
 addEventListener('keydown', (e) => { if (e.key === 'f') document.documentElement.requestFullscreen?.(); });
 
 // ---------- which screen to show ----------
+// ?view=espera|live (or auto): a preview that shows what the big screen would show with that choice, without
+// changing the real one (the Operator's Big screen widget uses three of these as thumbnails).
+const PREVIEW = new URLSearchParams(location.search).get('view');
 function screenFor(s) {
-  if (s.screenOverride === 'espera') return 'espera';
-  if (s.screenOverride === 'live' && s.standings.length) return 'live';
+  const override = PREVIEW === null ? s.screenOverride : PREVIEW === 'auto' ? null : PREVIEW;
+  if (override === 'espera') return 'espera';
+  if (override === 'live' && s.standings.length) return 'live';
   switch (s.phase) {
     case 'idle': return 'espera';
     case 'grid': return 'grid';
@@ -87,7 +91,21 @@ function show(id) {
   transition = null;
   $('flag').getContext('2d').clearRect(0, 0, 1920, 1080);
   if (id !== 'podio') confetti.clear();
+  if (id === 'live' && from !== null) settleRows();
   setScreen(id);
+}
+/** Coming back to the standings (e.g. chosen after the race): a hidden screen replays its CSS animations when it
+ *  shows again, so the last overtakes would play once more. Clear them and put the rows straight in place. */
+function settleRows() {
+  rowsEl.classList.add('settle');
+  for (const el of rowEls.values()) {
+    // every one-shot effect: overtakes, finish flash, best-lap shine and the lap-time highlight
+    el.classList.remove('passer', 'passed', 'tagged', 'done', 'flash', 'c-brilho');
+    el.querySelector('.pos')?.classList.remove('roll-up', 'roll-down');
+    el.querySelector('.gap')?.classList.remove('flip');
+    el.querySelectorAll('.hit, .pop').forEach((c) => c.classList.remove('hit', 'pop'));
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => rowsEl.classList.remove('settle')));
 }
 
 let heatKey = '';
@@ -118,10 +136,10 @@ function renderNext(scr) {
   const el = $('next');
   el.classList.toggle('on', !!show);
   if (!show) return;
-  const key = JSON.stringify(n) + JSON.stringify(state.cars.map((c) => c.color));
+  const key = JSON.stringify(n) + JSON.stringify(state.cars.map((c) => [c.color, c.color2]));
   if (key === nextShown) return;
   nextShown = key;
-  const color = (id) => state.cars.find((c) => c.id === id)?.color ?? 'var(--fg-35)';
+  const color = (id) => { const c = state.cars.find((x) => x.id === id); return c ? livery(c.color, c.color2) : 'var(--fg-35)'; };
   el.innerHTML = `<div class="k">Next<b>${esc(n.heatName)}</b></div>
     <div class="who">${n.entries.map((e) => `<span class="p"><i style="background:${esc(color(e.carId))}"></i>${esc(displayName(e.driver).split(' ')[0])}</span>`).join('')}</div>`;
 }
@@ -136,8 +154,8 @@ function renderGrid() {
   $('grid-list').classList.toggle('many', state.standings.length > 6);
   $('grid-list').innerHTML = state.standings.map((s) => `
     <div class="grid-item">
-      <div class="bar" style="background:${esc(s.color)}"></div>
-      <div><div class="who">${esc(displayName(s.driver))}</div><div class="car">Car ${esc(s.carId)} · ${esc(s.carName)}</div></div>
+      <div class="bar" style="background:${esc(livery(s.color, s.color2))}"></div>
+      <div><div class="who">${esc(displayName(s.driver))}</div><div class="car">${esc(carLabel({ id: s.carId, name: s.carName }))}</div></div>
     </div>`).join('');
 }
 
@@ -231,7 +249,7 @@ function renderLive() {
     el.classList.toggle('is-lapped', down > 0);
     el.querySelector('.pos span').textContent = s.pos;
     el.querySelector('.pos').style.fontSize = `${108 * scale}px`;
-    el.querySelector('.bar').style.background = s.color;
+    el.querySelector('.bar').style.background = livery(s.color, s.color2);
     el.querySelector('.name').textContent = displayName(s.driver);
     el.querySelector('.name').style.fontSize = `${76 * scale}px`;
     el.querySelector('.car').textContent = `${s.carName}`;
@@ -344,7 +362,7 @@ function renderPodium(instant) {
       <div class="step p${s.pos}" data-place="${s.pos}">
         <div class="who">${esc(displayName(s.driver)).replace(' ', '<br>')}</div>
         <div class="car">${esc(s.carName)}</div>
-        <div class="block" style="border-color:${esc(s.color)}">
+        <div class="block" style="--c1:${esc(s.color)};--c2:${esc(s.color2 || s.color)}">
           ${isBest ? '<div class="shine"></div>' : ''}
           <div class="place">${s.pos}</div>
           ${laps}
@@ -384,8 +402,8 @@ function schedulePodiumReveal() {
     at(t, () => $('podium').querySelector(`.step[data-place="${p}"]`)?.classList.add('in'));
   }
   at(t + 250, () => {                                   // confetti rain when 1st finishes rising
-    const color = state?.standings[0]?.color;
-    confetti.fire('chuva', { colors: color ? [color] : [], origin: { x: 960, y: 400 }, theme: club.accent ? { accent: club.accent } : undefined });
+    const w = state?.standings[0];
+    confetti.fire('chuva', { colors: [w?.color, w?.color2].filter(Boolean), origin: { x: 960, y: 400 }, theme: club.accent ? { accent: club.accent } : undefined });
   });
   at(t + 900, () => $('podium').querySelector('.step .shine')?.classList.add('on'));
   at(t + 1600, () => $('podium').querySelector('.stat.rb')?.classList.add('in'));

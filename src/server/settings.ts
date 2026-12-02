@@ -40,10 +40,10 @@ export async function setupSettings(ctx: ServerContext) {
     }
     settings.logoV = Date.now();
     await storage.writeDoc('settings', JSON.stringify(settings, null, 2));
-    hub.broadcast({ type: 'settings', settings: publicSettings() });
+    hub.broadcast({ type: 'settings', settings: publicSettings() }, 'public');
   }
 
-  http.route('GET /api/settings', (_req, res) => json(res, 200, publicSettings()));
+  http.route('GET /api/settings', (_req, res) => json(res, 200, publicSettings()), 'public');
   http.route('POST /api/settings', async (req, res) => {
     await save(await readJson(req, 3_000_000));
     json(res, 200, { ok: true, settings: publicSettings() });
@@ -55,8 +55,8 @@ export async function setupSettings(ctx: ServerContext) {
     res.writeHead(200, { 'content-type': MIME[extname(settings.logo!)] ?? 'application/octet-stream', 'cache-control': 'no-cache',
       'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox", 'x-content-type-options': 'nosniff' });
     res.end(body);
-  });
-  hub.onConnect((send) => send({ type: 'settings', settings: publicSettings() }));
+  }, 'public');
+  hub.onConnect((send) => send({ type: 'settings', settings: publicSettings() }), 'public');
 
   return { publicSettings };
 }

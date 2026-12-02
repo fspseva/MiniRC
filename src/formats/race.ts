@@ -33,7 +33,7 @@ export const race: HeatFormat = {
   display(cfg) {
     const time = cfg.mode === 'time';
     return {
-      title: `Race · ${time ? `${minutes(cfg)} min` : `${cfg.laps} laps`}`,
+      title: time ? `${minutes(cfg)} min race` : `${cfg.laps} lap race`,
       gridTitle: 'On the grid',
       goal: time ? `${minutes(cfg)} MIN` : `${cfg.laps} LAPS`,
       goalNote: time ? 'most laps wins' : 'first to finish',

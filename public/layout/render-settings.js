@@ -25,8 +25,8 @@ export const RENDER_SPEC = [
   { group: 'Effects', key: 'heightScale', label: 'Barrier height ×', min: 1, max: 4, step: 0.1 },
   { group: 'Effects', key: 'seams', label: 'Tile seams', min: 0, max: 1, step: 1, toggle: true },
   { group: 'Effects', key: 'seamStrength', label: 'Seam strength', min: 0, max: 2, step: 0.01 },
-  ...flySpec('low', 'Fly low · heat opening'),
-  ...flySpec('high', 'Fly high · results'),
+  ...flySpec('low', 'Fly low (heat opening)'),
+  ...flySpec('high', 'Fly high (results)'),
 ];
 
 /** Fly-over camera (along the racing line), one set per version. Distances in tiles, so both systems scale. */

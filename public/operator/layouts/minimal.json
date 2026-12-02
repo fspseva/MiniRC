@@ -1,6 +1,0 @@
-{
-  "label": "Minimal (phone)",
-  "rows": [
-    { "columns": "1fr", "panels": [["race-control"], ["next-heat"]] }
-  ]
-}

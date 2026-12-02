@@ -8,6 +8,7 @@ import type { AppEvent } from '../sinks/index.ts';
 import type { Car, PassingSource } from '../types.ts';
 import type { Hub } from './hub.ts';
 import type { Http } from './http.ts';
+import type { OperatorModule } from './operator.ts';
 
 /**
  * App events (heat.started, lap, heat.finished, and extension events). Sinks receive all of them.
@@ -47,4 +48,6 @@ export interface ServerContext {
   /** A heat is counting down or running: cars and transponders can't change. */
   isLive(): boolean;
   maxCars: number;
+  /** Operator menu items and dashboard widgets added by extensions (see operator.ts). */
+  modules: OperatorModule[];
 }

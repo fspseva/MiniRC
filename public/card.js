@@ -153,7 +153,7 @@ export async function renderCard(r, h, club = {}, opts = {}) {
     h: 30,
     draw(y) {
       const date = new Date(h.finishedAt || Date.now()).toLocaleDateString();
-      const title = `${h.name}${h.tag ? ` · ${h.tag}` : ''}`.toUpperCase();
+      const title = `${h.tag ? `${h.tag} ` : ''}${h.name}`.toUpperCase();
       font(ctx, 600, 30); ctx.fillStyle = C.areia; spaced(ctx, title, P, y + 28, 8);
       font(ctx, 300, 30, 'expanded'); ctx.fillStyle = C.papel60; ctx.textAlign = 'right';
       ctx.fillText(date, W - P, y + 28); ctx.textAlign = 'left';
@@ -212,6 +212,8 @@ export async function renderCard(r, h, club = {}, opts = {}) {
         font(ctx, 900, 66 * sc, 'extra-condensed'); ctx.fillStyle = C.papel;
         ctx.fillText(String(x.pos), cols.pos, base);
         ctx.fillStyle = x.carColor || C.papel35; ctx.fillRect(cols.bar, ry + rowH * 0.24, 10, rowH * 0.52);
+        // two-colour livery: the bar's bottom half in the second colour
+        if (x.carColor2) { ctx.fillStyle = x.carColor2; ctx.fillRect(cols.bar, ry + rowH * 0.5, 10, rowH * 0.26); }
         // long name: try "FIRST LAST" before shrinking the type
         const full = String(x.driver || '').toUpperCase().trim();
         const ps = full.split(/\s+/);

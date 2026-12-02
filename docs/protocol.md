@@ -21,8 +21,25 @@ Only the app's own pages. Other websites open in the same browser are refused (`
   `.home`, `.home.arpa`, `.internal`). Tablets open the app by IP address, so they keep working.
 - **POST/PUT/DELETE** to `/api/` must send `content-type: application/json` (otherwise 415).
 
+## Access levels
+
+Each screen is either an **operator** (may do everything) or **public** (sees the race, may only use public
+commands such as joining the kiosk queue). See `src/server/access.ts`.
+- Without `"operatorPin"` in `minirc.config.json`, every screen is an operator (as before).
+- With a PIN (4–12 digits), a screen is an operator when it runs on the race computer itself (localhost) or
+  after typing the PIN at `/login` (a cookie remembers it). Every other device is public.
+- A page can ask for less with `/ws?as=public` (the kiosk does, so it never receives anyone's contacts).
+- Right after connecting the server sends `{ type: "access", level }`.
+- Public screens get only the messages marked *public* below. A command they may not send answers `error`;
+  an operator-only route answers 401; an operator page (`/operator`, `/builder`, `/assembly`) redirects to
+  `/login`.
+
 ## On connect
-The server sends, in this order: `state`, `settings`, `tracks`, `hello`.
+The server sends, in this order: `access`, `state`, `settings`, `tracks`, `hello`, then whatever extensions
+send (e.g. `kiosk.queue`).
+
+Public messages: `access`, `state`, `lap`, `inferred`, `tracks`, `settings`, `results`, `hello`,
+`kiosk.public`. Everything else goes to operators only.
 
 ## Server → client
 
@@ -42,7 +59,7 @@ The server sends, in this order: `state`, `settings`, `tracks`, `hello`.
 | `error` | a command was rejected | `message` (for the user) |
 
 ### Snapshot (`state.state`)
-Defined in `src/types.ts` (`Snapshot`, `Standing`, `RaceConfig`).
+Defined in `src/types.ts` (`Snapshot`, `Standing`, `RaceConfig`). A car (`cars[]`) and a standing have `color` and, for two-colour liveries, `color2` (null or absent = one colour); screens paint them cut horizontally, top and bottom half (`livery()` in `public/client.js`).
 
 ```jsonc
 {
@@ -92,7 +109,7 @@ A rejected command answers that client with `error`. Accepted commands answer wi
 | type | fields |
 |---|---|
 | `addCar` | `name?`, `color?` (`#RRGGBB`) |
-| `editCar` | `carId`, `name?`, `color?` |
+| `editCar` | `carId`, `name?`, `color?`, `color2?` (second livery colour; `null` = one colour) |
 | `removeCar` | `carId` |
 | `register` | `carId` (the next transponder read goes to this car) |
 | `cancelRegister` | none |
@@ -107,6 +124,15 @@ A rejected command answers that client with `error`. Accepted commands answer wi
 | `setActiveTrack` | `trackId` |
 | `saveLayout` | `trackId`, `layout` (validated by `validateLayout` in `public/layout/track-layout.js`) |
 
+**Dashboard layouts** (saved on the race computer, for every device)
+
+| type | fields |
+|---|---|
+| `saveDashboard` | `name`, `widgets: [{ id, x, y, w, h }]`. Same name as a saved layout replaces it; a built-in's name is refused |
+| `removeDashboard` | `id` (only saved layouts; built-ins such as Desktop, the default, can't be deleted) |
+
+The server answers both, and greets operators on connect, with `dashboards` `{ layouts: [{ id, label, widgets }] }`.
+
 ## HTTP
 
 | route | answer |
@@ -114,20 +140,39 @@ A rejected command answers that client with `error`. Accepted commands answer wi
 | `GET /api/settings` | the `settings` object above |
 | `POST /api/settings` | body: any of `clubName`, `tagline`, `accent`, `render` (null = defaults), `logo` (data URL of a PNG/JPG/WebP/SVG, or null to remove). Answer `{ ok, settings }` or `400 { ok: false, error }` |
 | `GET /api/logo` | the logo image, or 404 |
-| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, pos, laps, bestMs, totalMs, gap }] }` (`label`, `tag`: from the heat's format) |
-| `GET /api/operator` | `{ layout }`: the Operator layout set in `minirc.config.json` (default `"desktop"`) |
+| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap }] }` (`label`, `tag`: from the heat's format) |
+| `GET /api/operator` | public. `{ layout, layouts: [{ id, label }], modules, pin, urls }`: the default layout (`"layout"` in `minirc.config.json`), the layouts to pick from, the Operator modules (`[{ id, label, hint?, page?, widgets?: [{ id, label }] }]`, see `src/server/operator.ts`), whether an operator PIN is on, and this computer's addresses on the network |
+| `POST /api/login` | public. `{ pin }` → `{ ok }` and a session cookie, or `401 { ok: false, error }` (5 wrong PINs a minute → wait) |
+| `POST /api/logout` | public. Forgets this browser's session |
 | `GET /api/diag` | diagnostics (system, source, HID devices, cars, last 80 log lines); the format may change |
 
-Pages: `/` (home), `/screen`, `/operator` (`?layout=<name>` picks a layout from
-`public/operator/layouts/`), `/builder`, `/assembly`. Everything else under `public/` is served as a static
-file.
+`GET /api/settings`, `GET /api/logo` and `GET /api/results` are public; every other route needs an operator.
+
+Pages: `/` (home), `/screen`, `/login`, `/kiosk` (when the kiosk is on) are public; `/operator`
+(`?layout=<name>` picks a layout from `public/operator/layouts/`; `#<module>` opens a page), `/builder`,
+`/assembly` need an operator. Everything else under `public/` is served as a static file.
 
 ## Extensions
 
 Everything an extension adds is prefixed with its id (see `src/extensions/index.ts`):
 - its commands and broadcasts are `"<id>.<name>"` (e.g. `{ "type": "points.reset" }`);
 - its routes live under `/api/ext/<id>/`, its files under `/ext/<id>/`;
-- an Operator panel it ships at `/ext/<id>/<panel>.js` is named `"<id>.<panel>"` in a layout.
+- an Operator panel it ships at `/ext/<id>/<panel>.js` is named `"<id>.<panel>"` in a layout;
+- its commands, routes and broadcasts are for operators unless it marks them public.
+
+### Kiosk (`"extensions": ["kiosk"]`)
+
+| message | level | fields |
+|---|---|---|
+| → `kiosk.join` | public | `name`, `whatsapp`, `email?`, `consent: true` → answers that screen `kiosk.joined` `{ name, position }`, or `error` |
+| ← `kiosk.public` | public | `settings: { title, askEmail, consentText }`, `waiting` (how many in line). No names, no contacts |
+| ← `kiosk.queue` | operator | `settings: { title, askEmail, consentText, keepDays }`, `people: [{ id, name, whatsapp, email, joinedAt, consent: { at, text }, status: "waiting" \| "called" \| "raced" }]` |
+| → `kiosk.call` | operator | `ids` (they go to Next heat) |
+| → `kiosk.requeue` / `kiosk.raced` / `kiosk.forget` | operator | `id` (`forget` deletes the person and their contacts) |
+| → `kiosk.settings` | operator | `settings` (any of the fields of `kiosk.queue.settings`) |
+
+People called for a heat are marked `raced` when that heat finishes with them in it. Contacts are deleted
+`keepDays` after signing up.
 
 ## Events
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Big screen · miniRC</title>
+<title>Big screen</title>
 <link rel="stylesheet" href="/base.css">
 <style>
   html, body { width: 100%; height: 100%; overflow: hidden; cursor: none; }
@@ -89,6 +89,7 @@
   .cols > :nth-child(n+4) { text-align: right; }
   .rows { position: relative; flex: 1; }
   .row { position: absolute; left: 0; right: 0; border-top: 1px solid var(--fg-12); transition: transform 0.75s cubic-bezier(.65,0,.25,1); }
+  .settle .row { transition: none; }   /* rows go straight to their place when the standings screen comes back */
   .row .in { height: 100%; position: relative; }
   .row .in > * { position: relative; z-index: 1; }
   .row .pos { font-size: 108px; font-weight: 800; font-stretch: 62%; line-height: 1; overflow: hidden; }
@@ -173,7 +174,9 @@
   .step { display: flex; flex-direction: column; justify-content: flex-end; }
   .step .who { font-size: 76px; font-weight: 800; font-stretch: 70%; text-transform: uppercase; line-height: 0.95; }
   .step .car { font-size: 22px; letter-spacing: 0.14em; color: var(--fg-60); text-transform: uppercase; margin: 12px 0 22px; }
-  .step .block { background: var(--fg-06); border-top: 14px solid; padding: 28px 32px; position: relative; overflow: hidden;
+  /* the 14 px strip on top is the car's livery: one colour, or top half / bottom half for two (--c1, --c2) */
+  .step .block { --c1: var(--fg-35); --c2: var(--c1); border-top: 14px solid transparent;
+    background: linear-gradient(to bottom, var(--c1) 0 7px, var(--c2) 7px 14px, transparent 14px) border-box, var(--fg-06) padding-box; padding: 28px 32px; position: relative; overflow: hidden;
     display: grid; grid-template-columns: auto 1fr 1fr; align-items: start; align-content: start; column-gap: 24px; }
   .step .place { font-size: 200px; font-weight: 900; font-stretch: 62%; line-height: 0.8; }
   .step .stat { text-align: right; padding-top: 4px; position: relative; z-index: 1; }

@@ -23,6 +23,9 @@ export class Store {
         pos INTEGER NOT NULL, laps INTEGER NOT NULL, best_ms INTEGER, total_ms INTEGER, gap TEXT NOT NULL
       );
     `);
+    // two-colour cars (added later: older files get the column, empty for their heats)
+    const cols = this.db.prepare('PRAGMA table_info(heat_results)').all() as { name: string }[];
+    if (!cols.some((c) => c.name === 'car_color2')) this.db.exec('ALTER TABLE heat_results ADD COLUMN car_color2 TEXT');
   }
 
   /** Stores a finished heat and one result row per driver. */
@@ -30,10 +33,10 @@ export class Store {
     const cfg = snap.config;
     const h = this.db.prepare('INSERT INTO heats (day, name, kind, mode, finished_at, best_ms, snapshot) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(today(), cfg.heatName, cfg.kind, cfg.mode, new Date().toISOString(), snap.raceBest?.ms ?? null, JSON.stringify(snap));
-    const ins = this.db.prepare(`INSERT INTO heat_results (heat_id, driver, car_id, car_name, car_color, pos, laps, best_ms, total_ms, gap)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const ins = this.db.prepare(`INSERT INTO heat_results (heat_id, driver, car_id, car_name, car_color, car_color2, pos, laps, best_ms, total_ms, gap)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     for (const s of snap.standings) {
-      ins.run(h.lastInsertRowid, s.driver, s.carId, s.carName, s.color, s.pos, s.laps, s.bestLapMs ?? null, s.totalMs ?? null, JSON.stringify(s.gap));
+      ins.run(h.lastInsertRowid, s.driver, s.carId, s.carName, s.color, s.color2 ?? null, s.pos, s.laps, s.bestLapMs ?? null, s.totalMs ?? null, JSON.stringify(s.gap));
     }
     return Number(h.lastInsertRowid);
   }
@@ -41,7 +44,7 @@ export class Store {
   /** Today's heats with results, newest first. */
   heatsOfDay(day = today()) {
     const heats = this.db.prepare('SELECT id, name, kind, mode, finished_at AS finishedAt, best_ms AS bestMs FROM heats WHERE day = ? ORDER BY id DESC').all(day) as any[];
-    const res = this.db.prepare(`SELECT id, driver, car_id AS carId, car_name AS carName, car_color AS carColor,
+    const res = this.db.prepare(`SELECT id, driver, car_id AS carId, car_name AS carName, car_color AS carColor, car_color2 AS carColor2,
       pos, laps, best_ms AS bestMs, total_ms AS totalMs, gap FROM heat_results WHERE heat_id = ? ORDER BY pos`);
     return heats.map((h) => ({ ...h, results: (res.all(h.id) as any[]).map((r) => ({ ...r, gap: JSON.parse(r.gap) })) }));
   }

@@ -41,6 +41,8 @@ export interface Car {
   tag: string;    // transponder id ('' = none)
   name: string;   // "Red"
   color: string;  // identification colour on screen
+  /** Second livery colour, for two-colour cars (shown cut horizontally: top half, bottom half). */
+  color2?: string | null;
 }
 
 /** A driver in a heat, assigned to a car. */
@@ -79,6 +81,7 @@ export interface Standing {
   driver: string;
   carName: string;
   color: string;
+  color2: string | null;
   laps: number;
   lastLapMs: number | null;
   bestLapMs: number | null;

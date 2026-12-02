@@ -88,7 +88,7 @@ export const points: Extension = {
     ctx.on('heat.finished', async (ev: any) => {
       for (const s of ev.snapshot.standings) table[s.driver] = (table[s.driver] ?? 0) + Math.max(0, 10 - s.pos);
       await ctx.data.write(table);
-      ctx.broadcast('table', { table });                 // screens get { type: 'points.table', table }
+      ctx.broadcast('table', { table });                 // operators get { type: 'points.table', table }
     });
     ctx.command('reset', async () => { for (const k in table) delete table[k]; await ctx.data.write(table); });
     ctx.route('GET', 'table', (_req, res) => res.end(JSON.stringify(table)));   // /api/ext/points/table
@@ -100,21 +100,44 @@ export const points: Extension = {
 Add it to `EXTENSIONS` and turn it on with `"extensions": ["points"]` (or `[{ "id": "points", ...options }]`,
 read as `ctx.options`). If it fails to start, it's logged and skipped; the app keeps running.
 
-## Add an Operator panel or layout
+- **Access:** commands, routes, broadcasts and greetings are for operators. Pass `'public'` as the last
+  argument for what the big screen or a kiosk may use or see, e.g. `ctx.command('join', fn, 'public')`.
+  Never send personal data (phones, emails) to `'public'`.
+- **In the Operator:** `ctx.operator({ label, hint, page: 'standings', widgets: { podium: 'Podium' } })` adds a
+  menu item whose page is the panel `/ext/points/standings.js`, and a widget layouts can place as
+  `"points.podium"`.
+- **A public page:** `ctx.page('join.html', 'public')` serves `/ext/points/join.html` at `/points`.
 
-A panel is a module exporting `{ id, mount(el, ctx) }` (see `public/operator/panels/`). It builds its own
-HTML inside `el` and talks to the server only through `ctx`:
-`ctx.on('state' | 'hello' | 'tracks' | …, fn)`, `ctx.send({ type: … })`, `ctx.state`, `ctx.results`,
-`ctx.now()`.
+`src/extensions/kiosk/` is a complete example: a public sign-up screen, a menu page and a dashboard widget.
 
-A layout is a JSON file in `public/operator/layouts/`: rows of columns, each column a stack of panels.
+## Add an Operator panel, module or layout
+
+The Operator is a side menu of **modules** (`src/server/operator.ts`). Each module has a **page** (its whole
+set-up, opened from the menu) and/or **widgets** (small live pieces for the dashboard). The first menu item,
+Race, is the dashboard. Settings live on pages, never on the dashboard.
+
+Pages and widgets are both **panels**: a module exporting `{ id, mount(el, ctx) }` (see
+`public/operator/panels/`). It builds its own HTML inside `el` and talks to the server only through `ctx`:
+`ctx.on('state' | 'hello' | 'tracks' | 'page' | …, fn)`, `ctx.send({ type: … })`, `ctx.state`, `ctx.results`,
+`ctx.now()`, `ctx.app` (`GET /api/operator`), `ctx.openPage(id)`. Panels talk to each other with
+`ctx.emit(type, data)` (e.g. the Heat planner sends `next-heat.fill` with `{ drivers }`).
+
+A core module is one line in `CORE_HEAD`/`CORE_TAIL` in `src/server/operator.ts`; an extension uses
+`ctx.operator(…)` (above).
+
+A layout is a JSON file in `public/operator/layouts/`: rows of columns, each column a stack of widgets. A
+widget of an extension that isn't on is left out, so layouts can list them.
 
 ```json
-{ "label": "Two screens", "rows": [{ "columns": "1fr 1fr", "panels": [["race-control"], ["next-heat", "cars"]] }] }
+{ "label": "Two screens", "rows": [{ "columns": "1fr 1fr", "panels": [["race-control"], ["next-heat", "log"]] }] }
 ```
 
-Open it with `/operator?layout=<file name>`, or make it the default with `"layout"` in the config. An
-extension's panel at `/ext/<id>/<panel>.js` is listed as `"<id>.<panel>"`.
+The Operator picks it with the Layout picker on the dashboard (kept on that device), or open it with `/operator?layout=<file name>`, or make
+it the default with `"layout"` in the config. An extension's panel at `/ext/<id>/<panel>.js` is listed as
+`"<id>.<panel>"`.
+
+How widgets and pages must look (head, states, colours, one primary button) is in
+[docs/widgets.md](docs/widgets.md), with the styles in `public/operator/widgets.css`.
 
 ## Add storage or a sink
 

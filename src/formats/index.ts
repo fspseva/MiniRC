@@ -28,7 +28,7 @@ export type Gap = Standing['gap'];
 
 /** How screens show a heat of this format. Plain data: screens never check the format id. */
 export interface FormatDisplay {
-  /** Live screen heading, e.g. "Race · 5 min". */
+  /** Live screen heading, e.g. "5 min race". */
   title: string;
   /** Grid screen heading, e.g. "On the grid". */
   gridTitle: string;

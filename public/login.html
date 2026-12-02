@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator PIN</title>
+<link rel="stylesheet" href="/base.css">
+<style>
+  html, body { height: 100%; }
+  body { display: grid; place-items: center; padding: 24px; }
+  form { width: min(360px, 100%); }
+  h1 { font-size: 13px; letter-spacing: .24em; text-transform: uppercase; color: var(--fg-60); margin-bottom: 18px; font-weight: 600; }
+  input { width: 100%; background: var(--fg-06); color: var(--fg); border: 1px solid var(--fg-12); padding: 16px; font: inherit; font-size: 28px; letter-spacing: .3em; text-align: center; border-radius: 0; }
+  button { width: 100%; margin-top: 14px; padding: 16px; font: inherit; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--accent); color: var(--bg); border: 0; cursor: pointer; }
+  #err { color: #ff8a7a; min-height: 22px; margin-top: 12px; }
+  p { color: var(--fg-35); font-size: 13px; margin-top: 18px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Operator PIN</h1>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" autofocus aria-label="operator PIN">
+  <button type="submit">Open the Operator</button>
+  <div id="err"></div>
+  <p>This device will remember it. The PIN is set by whoever installed the app ("operatorPin" in minirc.config.json).</p>
+</form>
+<script type="module">
+  const next = new URLSearchParams(location.search).get('next');
+  // only go back to a page of this app (resolve it: "/\evil.com" would otherwise leave the site)
+  let target = '/operator';
+  try { const u = new URL(next ?? '', location.origin); if (next && u.origin === location.origin) target = u.pathname + u.search + u.hash; } catch {}
+  document.getElementById('f').onsubmit = async (e) => {
+    e.preventDefault();
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: document.getElementById('pin').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (d.ok) location.href = target;
+    else { document.getElementById('err').textContent = d.error ?? 'Could not log in.'; document.getElementById('pin').select(); }
+  };
+</script>
+</body>
+</html>

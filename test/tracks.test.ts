@@ -48,12 +48,27 @@ test('persists to disk', async () => {
   assert.deepEqual(again.state(), s.state());
 });
 
-test('removing the active track falls back to 3000', async () => {
+test('a track is always active: removing the active one picks another; the last one stays', async () => {
   const s = await TrackStore.open(await freshFile());
   const a = await s.add('A', 5000);
+  const b = await s.add('B', 4000);
+  assert.equal(s.state().activeId, a.id);
   await s.remove(a.id);
-  assert.equal(s.state().activeId, null);
-  assert.equal(s.minLapMs(), 3000);
+  assert.equal(s.state().activeId, b.id);
+  assert.equal(s.minLapMs(), 4000);
+  await assert.rejects(s.remove(b.id), /at least one track/);
+  assert.equal(s.state().activeId, b.id);
+});
+
+test('loading tracks with none active makes the first one active', async () => {
+  const f = await freshFile();
+  await writeFile(f, JSON.stringify({ activeId: null, tracks: [{ id: '4', name: 'Indoor', minLapMs: 5000 }, { id: '7', name: 'Lawn', minLapMs: 6000 }] }));
+  const s = await TrackStore.open(f);
+  assert.equal(s.state().activeId, '4');
+  await writeFile(f, JSON.stringify({ activeId: '99', tracks: [{ id: '7', name: 'Lawn', minLapMs: 6000 }] }));
+  const t = await TrackStore.open(f);
+  assert.equal(t.state().activeId, '7');
+  assert.ok(t.warnings.some((w) => /"Lawn" is now active/.test(w)));
 });
 
 test('edit changes name and minimum', async () => {
@@ -101,7 +116,7 @@ test('loading drops tracks with an invalid minimum and says so', async () => {
   await writeFile(f, JSON.stringify({ activeId: '1', tracks: [{ id: '1', name: 'Bad', minLapMs: 5 }, { id: '2', name: 'Ok', minLapMs: 4000 }] }));
   const s = await TrackStore.open(f);
   assert.deepEqual(s.state().tracks.map((t) => t.name), ['Ok']);
-  assert.equal(s.state().activeId, null);
+  assert.equal(s.state().activeId, '2');   // the active one was dropped: the first remaining is active
   assert.ok(s.warnings.some((w) => w.includes('Bad')));
 });
 

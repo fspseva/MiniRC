@@ -26,8 +26,8 @@ export const qualify: HeatFormat = {
 
   display(cfg) {
     return {
-      title: 'Qualify · best lap',
-      gridTitle: 'Qualify · on the grid',
+      title: 'Qualify on best lap',
+      gridTitle: 'Qualify on the grid',
       goal: `${minutes(cfg)} MIN`,
       goalNote: 'best lap wins',
       clock: 'countdown',

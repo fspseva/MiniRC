@@ -1,7 +1,0 @@
-{
-  "label": "Tablet (race day)",
-  "rows": [
-    { "columns": "1fr", "panels": [["race-control", "big-screen"]] },
-    { "columns": "1fr 1fr", "panels": [["next-heat"], ["cars", "log"]] }
-  ]
-}

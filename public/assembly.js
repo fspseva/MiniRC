@@ -18,7 +18,7 @@ const fmt = (pts) => pts.map((q) => q.map((v) => v.toFixed(2)).join(',')).join('
 
 // ---------- the map ----------
 /** The whole track: every tile with its joints, the finish print, every barrier with its clips. */
-function drawPlan(layout) {
+function drawPlan(layout, parts, letters) {
   const brand = brandOf(layout), T = brand.tileCm, B = brand.barrierCm, teeth = brand.teeth ?? { count: 5, depthCm: 2 };
   const d = deriveModules(layout), P = pieces(layout, d);
   const b = d.bounds, pad = T * 0.25;
@@ -64,6 +64,15 @@ function drawPlan(layout) {
       el('path', { d: `M${vx},${vy} L${vx + dx * r},${vy + dy * r}` }, gB);
     }
   }
+
+  // a letter on every piece (A, B, C… as in the parts list), so each one is easy to find while building
+  const gL = el('g', { 'font-family': 'Archivo, system-ui, sans-serif', 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, svg);
+  const R = T * 0.11;
+  for (const p of parts.tiles) {
+    const cx = (p.x + 0.5) * T, cy = (p.y + 0.5) * T;
+    el('circle', { cx, cy, r: R, fill: '#fff', stroke: INK, 'stroke-width': T * 0.008 }, gL);
+    el('text', { x: cx, y: cy + R * 0.04, 'font-size': R * 1.25, fill: INK }, gL).textContent = letters[p.type] ?? '?';
+  }
   return svg;
 }
 
@@ -78,21 +87,26 @@ function render(track) {
     return;
   }
   const d = deriveModules(layout), L = partsList(layout, d), brand = BRANDS[layout.brand] ?? BRANDS.endotrax;
-  document.title = `Assembly · ${track.name}`;
+  document.title = `${track.name} assembly`;
   $('title').textContent = track.name;
-  $('meta').replaceChildren(`${brand.name} modules · `, Object.assign(document.createElement('b'), { textContent: `${meters(d.sizeCm.w)} m × ${meters(d.sizeCm.h)} m` }),
-    d.closed ? '' : ' · circuit open');
+  $('meta').replaceChildren(`${brand.name} modules, `, Object.assign(document.createElement('b'), { textContent: `${meters(d.sizeCm.w)} m × ${meters(d.sizeCm.h)} m` }),
+    d.closed ? '' : ', circuit open');
 
   $('parts-sub').replaceChildren(Object.assign(document.createElement('b'), { textContent: L.tiles.length }), ' pieces');
-  $('parts').replaceChildren(...PART_TYPES.filter((t) => L.counts[t.type]).map((t) => {
+  // a letter per kind of piece used here (A, B, C…), shown on the card and on every piece of the map
+  const used = PART_TYPES.filter((t) => L.counts[t.type]);
+  const letters = Object.fromEntries(used.map((t, i) => [t.type, String.fromCharCode(65 + i)]));
+  $('parts').replaceChildren(...used.map((t) => {
     const card = Object.assign(document.createElement('div'), { className: 'part' });
-    card.append(partIcon(layout, t.type, { tile: TILE, line: LINE, ink: INK }), Object.assign(document.createElement('div'), { className: 'name', textContent: t.name }),
+    const name = Object.assign(document.createElement('div'), { className: 'name' });
+    name.append(Object.assign(document.createElement('span'), { className: 'letter', textContent: letters[t.type] }), t.name);
+    card.append(partIcon(layout, t.type, { tile: TILE, line: LINE, ink: INK }), name,
       Object.assign(document.createElement('div'), { className: 'qty', textContent: L.counts[t.type] }));
     return card;
   }));
   $('total').textContent = L.odd ? `${L.odd} piece(s) don't match one of the four kit pieces exactly (look for barriers on two sides).` : '';
 
-  $('map').replaceChildren(drawPlan(layout));
+  $('map').replaceChildren(drawPlan(layout, L, letters));
   // print on a page shaped like the track: portrait for a tall track, landscape otherwise
   const tall = d.sizeCm.h > d.sizeCm.w * 1.15;
   document.documentElement.dataset.shape = tall ? 'tall' : 'wide';

@@ -48,7 +48,7 @@ test('engine: unknown format is refused; a mode the format lacks falls back to i
   assert.throws(() => eng.configure({ ...defaultConfig([{ carId: '1', driver: 'A' }]), kind: 'nope' }), /Unknown race format/);
   eng.configure({ ...defaultConfig([{ carId: '1', driver: 'A' }]), kind: 'qualify', mode: 'laps' });
   assert.equal(eng.config!.mode, 'time');
-  assert.equal(eng.snapshot().display!.gridTitle, 'Qualify · on the grid');
+  assert.equal(eng.snapshot().display!.gridTitle, 'Qualify on the grid');
 });
 
 test('engine: only the formats it was given', () => {

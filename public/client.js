@@ -1,6 +1,7 @@
 // Server connection + formatting helpers shared by the screens.
 
-export function connect({ onState, onLap, onLog, onError, onStatus, onHello, onSettings, onMessage }) {
+/** as: 'public' asks for less than this device may do (a kiosk never gets operator messages). */
+export function connect({ onState, onLap, onLog, onError, onStatus, onHello, onSettings, onMessage, as }) {
   let ws;
   let retry = 0;
   const api = {
@@ -11,7 +12,7 @@ export function connect({ onState, onLap, onLog, onError, onStatus, onHello, onS
     now() { return Date.now() + api.offset; },
   };
   const open = () => {
-    ws = new WebSocket(`ws://${location.host}/ws`);
+    ws = new WebSocket(`ws://${location.host}/ws${as ? `?as=${as}` : ''}`);
     ws.onopen = () => { retry = 0; onStatus?.(true); };
     ws.onclose = () => {
       onStatus?.(false);
@@ -36,7 +37,7 @@ export function connect({ onState, onLap, onLog, onError, onStatus, onHello, onS
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** 6.840  ·  1:02.340 */
+/** 6.840  or  1:02.340 */
 export function fmtLap(ms) {
   if (ms == null) return '—';
   const s = ms / 1000;
@@ -57,6 +58,19 @@ export function fmtGap(g) {
   if (g.kind === 'laps') return `+${g.laps} ${g.laps === 1 ? 'LAP' : 'LAPS'}`;
   if (g.kind === 'time') return `+${(g.ms / 1000).toFixed(3)}`;
   return '';
+}
+
+/** "Car 3" for a car still called that; "Red Bull (car 3)" once it has its own name. */
+export function carLabel(c) {
+  const name = String(c?.name ?? '').trim();
+  return !name || name.toLowerCase() === `car ${c.id}`.toLowerCase() ? `Car ${c.id}` : `${name} (car ${c.id})`;
+}
+
+/** A car's colours as a CSS background: one colour, or two cut horizontally (top half, bottom half) for two-colour liveries. */
+export function livery(color, color2) {
+  const ok = (c) => /^#[0-9a-f]{6}$/i.test(c ?? '');
+  if (!ok(color)) return 'var(--fg-35)';
+  return ok(color2) ? `linear-gradient(180deg, ${color} 0 50%, ${color2} 50% 100%)` : color;
 }
 
 /** First names + last initial: "Mary Ann Smith" → "MARY ANN S." fits the big screen better. */

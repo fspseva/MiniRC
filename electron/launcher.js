@@ -21,7 +21,7 @@ function render() {
   $('error').style.display = status.error ? 'block' : 'none';
   $('error').textContent = status.error ?? '';
   $('dotServ').className = 'dot ' + (running ? 'ok' : starting ? 'aviso' : 'erro');
-  $('txtServ').textContent = `${NAMES[status.source] ?? '—'} · ${running ? 'server running' : status.state}`;
+  $('txtServ').textContent = `${NAMES[status.source] ?? '—'}, ${running ? 'server running' : status.state}`;
   $('ezOnly').style.display = status.source === 'easylap' ? '' : 'none';
   $('simOnly').style.display = status.source === 'sim' ? '' : 'none';
   $('diagTitle').textContent = status.source === 'easylap' ? 'EasyLAP diagnostics' : 'Simulator';
@@ -59,11 +59,11 @@ async function tick() {
   $('nBytes').textContent = ez.bytesRx ?? 0;
   $('nClocks').textContent = ez.clocks ?? 0;
   $('nPass').textContent = ez.passings ?? 0;
-  $('opened').textContent = ez.opened ? `${ez.opened} · ${ago(ez.openedAt)}` : 'no';
+  $('opened').textContent = ez.opened ? `${ez.opened}, ${ago(ez.openedAt)}` : 'no';
   $('lastErr').textContent = ez.lastError ?? '—';
   const lp = ez.lastPassing;
   const car = lp && d.cars.find((c) => c.tag === String(lp.uid));
-  $('lastPass').textContent = lp ? `transponder ${lp.uid} · ${lp.hits} hits · signal ${lp.strength} · ${ago(lp.at)}${car ? ` · car ${car.id} (${car.name})` : ' · no car yet'}` : '—';
+  $('lastPass').textContent = lp ? `transponder ${lp.uid}, ${lp.hits} hits, signal ${lp.strength}, ${ago(lp.at)}${car ? `, car ${car.id} (${car.name})` : ', no car yet'}` : '—';
   $('garbage').textContent = ez.garbageBytes ?? 0;
   $('hex').textContent = ez.lastRxHex || '—';
   const hid = d.hidDevices ?? [];

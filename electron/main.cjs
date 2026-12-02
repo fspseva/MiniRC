@@ -58,7 +58,7 @@ function setupDirs() {
   if (!fs.existsSync(cars)) fs.copyFileSync(path.join(__dirname, 'seed', 'cars.json'), cars);
   const day = new Date().toISOString().slice(0, 10);
   logStream = fs.createWriteStream(path.join(dirs.logs, `app-${day}.log`), { flags: 'a' });
-  appLog(`--- miniRC ${app.getVersion()} · Electron ${process.versions.electron} · Node ${process.versions.node} · ${os.platform()} ${os.release()} ${os.arch()}`);
+  appLog(`--- miniRC ${app.getVersion()}, Electron ${process.versions.electron}, Node ${process.versions.node}, ${os.platform()} ${os.release()} ${os.arch()}`);
   appLog(`data in ${root}`);
   if (broughtFrom) appLog(`data from Mini RC Lite: ${broughtFrom.startsWith('failed') ? broughtFrom : `copied from ${broughtFrom}`}`);
 }
@@ -100,7 +100,7 @@ function startServer(source) {
       if (PORT !== PREFERRED_PORT) appLog(`port ${PREFERRED_PORT} is busy (another program); using ${PORT}`);
       serverSource = source;
       setStatus({ state: 'starting', source, error: null });
-      appLog(`starting the server · source: ${source}`);
+      appLog(`starting the server, source: ${source}`);
       const child = utilityProcess.fork(path.join(APP_DIR, 'src', 'server.ts'), [], {
         cwd: APP_DIR,
         stdio: 'pipe',

@@ -153,7 +153,7 @@ function renderMap() {
   if (shown) {
     const g = drawFinish(fin, layout, shown, { ghost: !!finishDrag?.snap, arrow: COL.accent, grab: !finishDrag });
     if (!finishDrag) {
-      el('title', {}, g).textContent = 'Drag to move · click to flip the direction';
+      el('title', {}, g).textContent = 'Drag to move, click to flip the direction';
       g.addEventListener('pointerdown', (e) => startFinishDrag(e, 'placed'));
     }
   }
@@ -303,7 +303,7 @@ mini.addEventListener('pointerup', () => {
 function setView(v) {
   view = v;
   for (const k of ['2d', 'iso', '3d']) $(`v-${k}`).classList.toggle('on', v === k);
-  $('v-rot').hidden = v !== 'iso';
+  $('v-iso').title = v === 'iso' ? 'Turn the isometric view 90°' : 'Isometric view (click again to turn it)';
   map.style.display = v === '3d' ? 'none' : '';   // `hidden` isn't reliable on <svg>
   $('map3d').hidden = v !== '3d';
   if (v === '3d') {
@@ -315,9 +315,9 @@ function setView(v) {
   render();
 }
 $('v-2d').onclick = () => setView('2d');
-$('v-iso').onclick = () => setView('iso');
+// ISO when it's already on turns the view a quarter turn
+$('v-iso').onclick = () => { if (view === 'iso') { rot = (rot + 1) % 4; render(); } else setView('iso'); };
 $('v-3d').onclick = () => setView('3d');
-$('v-rot').onclick = () => { rot = (rot + 1) % 4; render(); };
 $('b-undo').onclick = undo;
 $('b-redo').onclick = redo;
 $('b-erase').onclick = () => { eraseMode = !eraseMode; render(); };

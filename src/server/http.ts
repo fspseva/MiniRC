@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { isIP } from 'node:net';
 import { extname, join, normalize } from 'node:path';
+import { allows, type Level } from './access.ts';
 
 export type Route = (req: IncomingMessage, res: ServerResponse, url: URL) => void | Promise<void>;
 
@@ -55,22 +56,25 @@ export function refuse(req: IncomingMessage): string | null {
 }
 
 export class Http {
-  private routes = new Map<string, Route>();
-  private pages = new Map<string, string>();
+  private routes = new Map<string, { fn: Route; level: Level }>();
+  private pages = new Map<string, { file: string; level: Level }>();
   private dirs: { prefix: string; dir: string }[] = [];
   private publicDir: string;
+  /** What a request may do (set by the server from access.ts). Default: everything. */
+  levelOf: (req: IncomingMessage) => Level = () => 'operator';
 
   constructor(publicDir: string) { this.publicDir = publicDir; }
 
-  /** An API route: route('GET /api/results', fn). Throwing answers 400 { ok: false, error }. */
-  route(key: string, fn: Route) {
+  /** An API route: route('GET /api/results', fn). Throwing answers 400 { ok: false, error }.
+   *  level 'public': screens without operator access may call it too. */
+  route(key: string, fn: Route, level: Level = 'operator') {
     if (!/^(GET|POST|PUT|DELETE) \/api\//.test(key)) throw new Error(`routes live under /api/: ${key}`);
     if (this.routes.has(key)) throw new Error(`route "${key}" is already registered`);
-    this.routes.set(key, fn);
+    this.routes.set(key, { fn, level });
   }
 
-  /** A short URL for a page: page('/screen', '/screen.html'). */
-  page(path: string, file: string) { this.pages.set(path, file); }
+  /** A short URL for a page: page('/screen', '/screen.html'). An operator page sends others to /login. */
+  page(path: string, file: string, level: Level = 'operator') { this.pages.set(path, { file, level }); }
 
   /** Serves a folder at a URL prefix: serve('/ext/my-ext/', dir). */
   serve(prefix: string, dir: string) { this.dirs.push({ prefix, dir }); }
@@ -85,13 +89,19 @@ export class Http {
         json(res, 415, { ok: false, error: 'send JSON (content-type: application/json)' });
         return;
       }
-      const fn = this.routes.get(`${req.method} ${url.pathname}`);
-      if (!fn) { json(res, 404, { ok: false, error: 'unknown route' }); return; }
-      try { await fn(req, res, url); }
+      const route = this.routes.get(`${req.method} ${url.pathname}`);
+      if (!route) { json(res, 404, { ok: false, error: 'unknown route' }); return; }
+      if (!allows(this.levelOf(req), route.level)) { json(res, 401, { ok: false, error: 'operator access needed' }); return; }
+      try { await route.fn(req, res, url); }
       catch (e) { if (!res.headersSent) json(res, 400, { ok: false, error: (e as Error).message }); }
       return;
     }
-    let pathname = this.pages.get(url.pathname) ?? url.pathname;
+    const page = this.pages.get(url.pathname);
+    if (page && !allows(this.levelOf(req), page.level)) {
+      res.writeHead(302, { location: `/login?next=${encodeURIComponent(url.pathname + url.search)}` }).end();
+      return;
+    }
+    let pathname = page?.file ?? url.pathname;
     let root = this.publicDir;
     const mount = this.dirs.find((d) => pathname.startsWith(d.prefix));
     if (mount) { root = mount.dir; pathname = '/' + pathname.slice(mount.prefix.length); }

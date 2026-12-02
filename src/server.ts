@@ -29,7 +29,7 @@ import { SINKS } from './sinks/index.ts';
 import { FORMATS } from './formats/index.ts';
 import { EXTENSIONS } from './extensions/index.ts';
 import { Hub } from './server/hub.ts';
-import { Http, json, refuse } from './server/http.ts';
+import { Http, json, readJson, refuse } from './server/http.ts';
 import { Events, type ServerContext } from './server/context.ts';
 import { loadCars, setupCars } from './server/cars.ts';
 import { setupRace } from './server/race.ts';
@@ -37,6 +37,8 @@ import { setupTracks } from './server/tracks.ts';
 import { setupSettings } from './server/settings.ts';
 import { setupDiag, openSource } from './server/diag.ts';
 import { setupExtensions } from './server/extensions.ts';
+import { setupOperator } from './server/operator.ts';
+import { Access } from './server/access.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = process.env.MINIRC_PUBLIC ?? join(ROOT, 'public');
@@ -84,8 +86,12 @@ const formats = Object.fromEntries((formatIds.length ? formatIds : Object.keys(F
 const cars = await loadCars(storage, join(ROOT, 'electron', 'seed', 'cars.json'));
 const engine = new RaceEngine(cars, { formats });
 const http = new Http(PUBLIC);
+// operator PIN: "operatorPin" in minirc.config.json (see server/access.ts)
+const access = new Access(config.operatorPin);
+http.levelOf = (req) => access.levelOf(req);
+if (config.operatorPin !== undefined && !access.protected) log('config: operatorPin must be 4 to 12 digits; no PIN is set');
 const ctx: ServerContext = {
-  config, engine, storage, source, cars, hub, http, log, maxCars: 10,
+  config, engine, storage, source, cars, hub, http, log, maxCars: 10, modules: [],
   events: new Events(log),
   isLive: () => engine.phase === 'countdown' || engine.phase === 'running' || engine.phase === 'finishing',
 };
@@ -101,7 +107,7 @@ for (const entry of Array.isArray(config.sinks) ? config.sinks : []) {
 }
 
 // ---------- modules (the order sets what a new screen receives first: state, settings, tracks, hello) ----------
-setupRace(ctx, { minLapMs: () => tracks.minLapMs() });
+setupRace(ctx, { minLapMs: () => tracks.minLapMs(), hasTrack: () => tracks.active() !== null });
 const { publicSettings } = await setupSettings(ctx);
 const tracks = await setupTracks(ctx);
 const fleet = setupCars(ctx);
@@ -110,15 +116,21 @@ setupDiag(ctx, { sourceId: sourcePlugin.id, recentLog, lastTag: fleet.lastTag })
 hub.onConnect((send) => send({
   type: 'hello', protocol: PROTOCOL, source: source.name, registering: fleet.registering(), lastTag: fleet.lastTag(), maxCars: ctx.maxCars,
   formats: Object.values(formats).map((f) => ({ id: f.id, label: f.label, modes: f.modes })),
-}));
+}), 'public');
 http.route('GET /api/results', async (_req, res) => {
   // label and tag come from the heat's format (an unknown one, e.g. from a removed plugin, shows its id)
   const heats = (await storage.heatsOfDay()).map((h) => ({ ...h, label: FORMATS[h.kind]?.label ?? h.kind, tag: FORMATS[h.kind]?.tag ?? h.kind }));
   json(res, 200, { settings: publicSettings(), heats });
-});
-// Operator layout (public/operator/layouts/<name>.json): "layout" in minirc.config.json, ?layout= in the URL wins
-http.route('GET /api/operator', (_req, res) => json(res, 200, { layout: typeof config.layout === 'string' ? config.layout : 'desktop' }));
-for (const [path, file] of Object.entries({ '/': '/index.html', '/screen': '/screen.html', '/operator': '/operator.html', '/builder': '/builder.html', '/assembly': '/assembly.html' })) {
+}, 'public');
+// Operator menu, widgets and layouts (server/operator.ts)
+await setupOperator(ctx, PUBLIC, access);
+// operator PIN: log in / out (public: it's how a screen becomes an operator)
+http.route('POST /api/login', async (req, res) => { const r = access.login((await readJson(req)).pin, res); json(res, r.ok ? 200 : 401, r); }, 'public');
+http.route('POST /api/logout', (req, res) => { access.logout(req, res); json(res, 200, { ok: true }); }, 'public');
+http.page('/', '/index.html', 'public');
+http.page('/screen', '/screen.html', 'public');
+http.page('/login', '/login.html', 'public');
+for (const [path, file] of Object.entries({ '/operator': '/operator.html', '/builder': '/builder.html', '/assembly': '/assembly.html' })) {
   http.page(path, file);
 }
 
@@ -136,7 +148,7 @@ process.on('SIGINT', async () => {
 
 // ---------- start ----------
 const server = createServer(http.handle);
-hub.attach(server, refuse);   // only this app's own pages may connect (see refuse in server/http.ts)
+hub.attach(server, refuse, (req) => access.levelOf(req));   // only this app's own pages; access level per screen (server/access.ts)
 await openSource(ctx, sourcePlugin, IN_APP);
 
 server.listen(config.httpPort, () => {

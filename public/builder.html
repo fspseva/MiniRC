@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Track builder · miniRC</title>
+<title>Track builder</title>
 <link rel="stylesheet" href="/base.css">
 <script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js" } }</script>
 <style>
@@ -29,6 +29,10 @@
   .view { display: flex; align-items: center; gap: 16px; }
   .seg { display: flex; gap: 6px; }
   .btn.sm { padding: 7px 11px; }
+  /* ISO turns the view: while it's on, hovering shows the turn icon and a click turns it 90° */
+  #v-iso { display: inline-flex; align-items: center; gap: 0; }
+  #v-iso .rot-ic { width: 0; height: 16px; opacity: 0; transition: width .15s, opacity .15s, margin .15s; }
+  #v-iso.on:hover .rot-ic, #v-iso.on:focus-visible .rot-ic { width: 16px; margin-left: 7px; opacity: 1; }
   .sec-head label { display: flex; gap: 8px; align-items: center; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-60); }
   /* same look as the app's buttons: square, thin border, uppercase; own chevron instead of the system one */
   select { appearance: none; -webkit-appearance: none; border-radius: 0; background-color: transparent; color: var(--fg); border: 1px solid var(--fg-35); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 9px 34px 9px 12px; cursor: pointer;
@@ -85,9 +89,8 @@
         <h2>Track</h2>
         <div class="seg" role="group" aria-label="view">
           <button class="btn sm on" id="v-2d" title="Flat plan (edit the finish line here)">2D</button>
-          <button class="btn sm" id="v-iso" title="Isometric view">ISO</button>
+          <button class="btn sm" id="v-iso" title="Isometric view">ISO<svg class="rot-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="btn sm" id="v-3d" title="3D view: camera circling the track">3D</button>
-          <button class="btn sm" id="v-rot" title="Turn the isometric view 90°" hidden>⟳</button>
         </div>
       </div>
       <label>Modules

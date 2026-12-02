@@ -4,18 +4,18 @@ import { defaultConfig } from '../engine.ts';
 import type { LapEvent, RaceConfig } from '../types.ts';
 import type { ServerContext } from './context.ts';
 
-export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number }) {
+export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; hasTrack: () => boolean }) {
   const { engine, hub, storage, source, events, cars, log } = ctx;
-  const pushState = () => hub.broadcast({ type: 'state', state: engine.snapshot() });
+  const pushState = () => hub.broadcast({ type: 'state', state: engine.snapshot() }, 'public');
 
   // ---------- engine → screens, events, source ----------
   engine.on('change', pushState);
   engine.on('log', (m: string) => log(m));
   engine.on('lap', (ev: LapEvent) => {
-    hub.broadcast({ type: 'lap', lap: ev });
+    hub.broadcast({ type: 'lap', lap: ev }, 'public');
     events.emit('lap', { lap: ev });
   });
-  engine.on('inferred', (ev) => hub.broadcast({ type: 'inferred', ...ev }));
+  engine.on('inferred', (ev) => hub.broadcast({ type: 'inferred', ...ev }, 'public'));
   engine.on('startSource', () => {
     if (source.setTags) {
       const tags = (engine.config?.entries ?? []).map((e) => cars.find((c) => c.id === e.carId)?.tag ?? '').filter(Boolean);
@@ -33,7 +33,7 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number }) 
     } catch (e) {
       log(`could not store the heat: ${(e as Error).message}`);
     }
-    hub.broadcast({ type: 'results' });
+    hub.broadcast({ type: 'results' }, 'public');
   });
 
   setInterval(() => {
@@ -43,11 +43,13 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number }) 
 
   // ---------- commands ----------
   hub.command('configure', (msg) => {
+    if (!opts.hasTrack()) throw new Error('Add a track first (menu → Tracks): a race needs an active track.');
     // the minimum lap always comes from the active track (Track settings), never from the client
     const cfg: RaceConfig = { ...defaultConfig(), ...msg.config, minLapMs: opts.minLapMs() };
     engine.configure(cfg);
   });
   hub.command('start', () => {
+    if (!opts.hasTrack()) throw new Error('Add a track first (menu → Tracks): a race needs an active track.');
     // the heat may have waited on the grid while the operator changed the track: use the current one
     if (engine.config && engine.phase === 'grid') engine.config.minLapMs = opts.minLapMs();
     engine.start();
@@ -71,5 +73,5 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number }) 
     pushState();
   });
 
-  hub.onConnect((send) => send({ type: 'state', state: engine.snapshot() }));
+  hub.onConnect((send) => send({ type: 'state', state: engine.snapshot() }), 'public');
 }

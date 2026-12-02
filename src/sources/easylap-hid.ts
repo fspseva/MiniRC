@@ -105,7 +105,7 @@ export class EasyLapSource extends EventEmitter implements PassingSource {
     device.sendFeatureReport([CP2110.UART_ENABLE, 0x01]);
     device.sendFeatureReport([CP2110.UART_CONFIG, (baud >>> 24) & 255, (baud >>> 16) & 255, (baud >>> 8) & 255, baud & 255, 0x00, 0x00, 0x03, 0x00]);
     try { device.sendFeatureReport([CP2110.PURGE, 0x03]); } catch {}
-    this.emit('log', `easylap: opened ${label} · 38400 8N1`);
+    this.emit('log', `easylap: opened ${label} (38400 8N1)`);
     // If nothing arrives within 3 s, send the Robitronic serial start command (just in case).
     this.timers.push(setTimeout(() => {
       if (!this.gotFrame) { this.write(ROBITRONIC.init); this.emit('log', 'easylap: nothing received yet — sent the start command (03 B9 01)'); }
@@ -170,7 +170,7 @@ export class EasyLapSource extends EventEmitter implements PassingSource {
         this.stats.lastPassing = { uid: f.uid, hits: f.hits, strength: f.strength, at: new Date().toISOString(), raw: hex(f.raw) };
         const t = Math.round(f.deviceMs + this.offset());
         this.emit('passing', { tag: String(f.uid), t, raw: hex(f.raw) });
-        this.emit('log', `easylap: transponder ${f.uid} · ${f.hits} hits · signal ${f.strength}`);
+        this.emit('log', `easylap: transponder ${f.uid}, ${f.hits} hits, signal ${f.strength}`);
       }
     }
   }

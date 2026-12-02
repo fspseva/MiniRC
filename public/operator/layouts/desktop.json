@@ -1,7 +1,54 @@
 {
   "label": "Desktop",
-  "rows": [
-    { "columns": "minmax(340px, 480px) 1fr", "panels": [["next-heat"], ["race-control", "big-screen", "log"]] },
-    { "columns": "minmax(340px, 480px) 1fr", "panels": [["cars"], ["results"]] }
+  "widgets": [
+    {
+      "id": "kiosk.planner",
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 8
+    },
+    {
+      "id": "next-heat",
+      "x": 0,
+      "y": 8,
+      "w": 4,
+      "h": 19
+    },
+    {
+      "id": "car-status",
+      "x": 0,
+      "y": 27,
+      "w": 4,
+      "h": 6
+    },
+    {
+      "id": "race-control",
+      "x": 4,
+      "y": 0,
+      "w": 8,
+      "h": 14
+    },
+    {
+      "id": "big-screen",
+      "x": 4,
+      "y": 14,
+      "w": 8,
+      "h": 7
+    },
+    {
+      "id": "results",
+      "x": 4,
+      "y": 21,
+      "w": 8,
+      "h": 10
+    },
+    {
+      "id": "log",
+      "x": 4,
+      "y": 31,
+      "w": 8,
+      "h": 6
+    }
   ]
 }

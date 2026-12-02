@@ -13,17 +13,17 @@ export async function setupTracks(ctx: ServerContext) {
   });
   for (const w of tracks.warnings) log(w); // problems found in tracks.json (also kept in the diagnostics log)
 
-  const pushTracks = () => hub.broadcast({ type: 'tracks', tracks: tracks.state() });
+  const pushTracks = () => hub.broadcast({ type: 'tracks', tracks: tracks.state() }, 'public');
   const secs = (v: unknown) => (v === undefined ? undefined : Number(v));
   const cmd = (type: string, fn: (msg: any) => Promise<void>) => hub.command(type, async (msg) => { await fn(msg); pushTracks(); });
 
   cmd('addTrack', async (msg) => {
     const t = await tracks.add(msg.name, secs(msg.minLapMs) as number);
-    log(`track "${t.name}" added · min lap ${(t.minLapMs / 1000).toFixed(1)} s`);
+    log(`track "${t.name}" added, min lap ${(t.minLapMs / 1000).toFixed(1)} s`);
   });
   cmd('editTrack', async (msg) => {
     const t = await tracks.edit(String(msg.trackId), { name: msg.name, minLapMs: secs(msg.minLapMs) });
-    log(`track "${t.name}" · min lap ${(t.minLapMs / 1000).toFixed(1)} s`);
+    log(`track "${t.name}", min lap ${(t.minLapMs / 1000).toFixed(1)} s`);
   });
   cmd('removeTrack', async (msg) => {
     const name = tracks.state().tracks.find((t) => t.id === String(msg.trackId))?.name;
@@ -39,6 +39,6 @@ export async function setupTracks(ctx: ServerContext) {
     log(`track "${tracks.active()!.name}" is now active (from the next heat)`);
   });
 
-  hub.onConnect((send) => send({ type: 'tracks', tracks: tracks.state() }));
+  hub.onConnect((send) => send({ type: 'tracks', tracks: tracks.state() }), 'public');
   return tracks;
 }

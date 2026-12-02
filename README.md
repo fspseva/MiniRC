@@ -1,102 +1,283 @@
 # miniRC
 
-Free lap timing and a big-screen race display for small RC clubs and indoor tracks.
-It runs offline on one computer: an **Operator** screen to run heats and a **Big screen** (TV or projector)
-with live standings, overtakes, the chequered flag and a podium.
+**Free lap timing and a big-screen race display for small RC clubs and indoor tracks.**
 
-- Race (most laps in N minutes, or first to N laps) and Qualify (best lap)
-- Up to 10 cars, each with its own transponder, colour and name, all managed in the Operator
-- Lap filters, automatic recovery of laps lost to simultaneous crossings, manual ±1 lap fixes
-- Your club name, logo and accent colour on every screen
-- A result image per driver (1080×1920, ready for Stories), to copy or download
-- Simulator mode to try everything without hardware
+miniRC runs on one computer, offline. Plug in a lap counter, open the **Operator** on that computer (or on a
+tablet), and put the **Big screen** on a TV or projector: live standings, overtakes, the chequered flag, a
+podium and a result image for every driver.
 
-## Download
+![The big screen during a race](docs/images/big-screen-live.png)
 
-Installers for Windows and macOS are on the download page. They are not code-signed yet:
+## Contents
+- [What it does](#what-it-does)
+- [Get started](#get-started)
+- [Timing hardware](#timing-hardware)
+- [Using it](#using-it)
+- [Configuration](#configuration)
+- [Your data and privacy](#your-data-and-privacy)
+- [Race rules](#race-rules)
+- [Building on it](#building-on-it)
+- [Development](#development)
+- [License](#license)
+
+## What it does
+
+- **Race** (most laps in N minutes, or first to N laps) and **Qualify** (best lap).
+- **Up to 10 cars**, each with its own transponder, name and colours. Two-colour liveries are supported.
+- **Reliable counting:** a minimum-lap filter against double reads, recovery of laps lost when two cars
+  cross together, and manual ±1 lap fixes.
+- **The big screen:** grid, 3-2-1 countdown, live standings with overtakes, last-lap flag, podium with
+  confetti. Your club name, logo and colour are on every screen.
+- **A result image per driver** (1080×1920, ready for Stories), to download or copy.
+- **An Operator you arrange yourself:** a side menu of modules, and a dashboard canvas where you place and
+  size the widgets you need.
+- **Kiosk:** people sign up for a race themselves on an iPad, and the Heat planner turns the queue into heats.
+- **Track builder:** draw your track from modular tiles, see it in 2D, isometric or 3D, and print an
+  assembly sheet with every piece lettered.
+- **A simulator** to try everything without hardware.
+
+| | |
+|---|---|
+| ![Operator dashboard](docs/images/operator.png) | ![Podium on the big screen](docs/images/big-screen-podium.png) |
+
+## Get started
+
+### Desktop app
+Installers for Windows and macOS will be published on the **Releases** page. Until then, run it from
+source (below).
+
+The installers are not code-signed yet, so the first time you open the app:
 - **Windows:** "Windows protected your PC" → **More info** → **Run anyway**.
-- **macOS:** right-click the app → **Open** → **Open** (first launch only).
+- **macOS:** right-click the app → **Open** → **Open**.
 
-Pick **Simulator** in the first panel to try it, or **EasyLAP USB** with the timing system plugged in.
-With two monitors, the Big screen opens fullscreen on the second one.
+When it opens, pick **Simulator** to try it, or **EasyLAP USB** with the timing system plugged in. With two
+monitors, the big screen opens fullscreen on the second one.
 
-## Supported timing hardware
-
-| Hardware | How it connects | Status |
-|---|---|---|
-| EasyLAP USB (EZL01/EZL02, Robitronic protocol) | USB HID (Silicon Labs CP2110) | Supported in the app |
-| Kyosho IC Tag Lap Counter II (No. 32013) | USB serial (FTDI) | Command line only, protocol not yet confirmed on this model |
-
-## Run from source
-
-Needs Node.js 24 or newer.
+### From source
+You need [Node.js](https://nodejs.org) 24 or newer.
 
 ```bash
+git clone https://github.com/fspseva/miniRC.git
+cd miniRC
 npm install
-npm start                 # simulator (default)
-npm run easylap           # EasyLAP USB
-npm run kyosho            # Kyosho reader (finds the FTDI port; or PORT=/dev/cu.usbserial-XXXX)
-npm run app               # the desktop app (Electron)
-npm run track-lab         # Track Lab (separate tool): tune the 3D track look at http://localhost:1229, with the app open
-npm test
+npm run app          # the desktop app
+# or just the server, then open the pages in a browser:
+npm start            # simulator
+npm run easylap      # EasyLAP USB
+npm run kyosho       # Kyosho reader (finds the FTDI port; or PORT=/dev/cu.usbserial-XXXX)
 ```
 
-- Big screen: http://localhost:1228/screen (double-click or **F** for fullscreen)
-- Operator: http://localhost:1228/operator (also from a tablet on the same network, using the computer's IP)
+| Page | Address |
+|---|---|
+| Operator | http://localhost:1228/operator |
+| Big screen | http://localhost:1228/screen (double-click or **F** for fullscreen) |
+| Kiosk | http://localhost:1228/kiosk (when the kiosk is on) |
+| Track builder | opened from the Operator: menu → Tracks → ✎ |
 
-Optional settings go in `minirc.config.json` (copy `minirc.config.example.json`). Environment variables
-override it. The messages between the server and the screens are documented in [docs/protocol.md](docs/protocol.md).
+Tablets and phones on the same network use the computer's address instead of `localhost`. The Kiosk page
+in the Operator shows it.
 
-Build installers: `npm run dist:win` (Windows x64) and `npm run dist:mac` (macOS Apple silicon + Intel).
+## Timing hardware
+
+| Hardware | Connection | Status |
+|---|---|---|
+| EasyLAP USB (EZL01/EZL02, Robitronic protocol) | USB HID (Silicon Labs CP2110) | Supported |
+| Kyosho IC Tag Lap Counter II (No. 32013) | USB serial (FTDI) | Command line only; protocol not yet confirmed on this model |
+| Simulator | none | Built in |
+
+Adding another lap counter is one file: see [CONTRIBUTING.md](CONTRIBUTING.md#add-timing-hardware).
 
 ## Using it
 
-1. **Cars & transponders** (Operator, bottom left): add your cars, pick a colour and a name, then press
-   **Register transponder** and drive the car over the loop.
-2. **Club settings** (top right): club name, second line, accent colour and logo.
-3. **Next heat**: name, type, time or laps, then type the drivers next to each car. **Send to grid →**
-   shows the grid on the Big screen; **Start** runs the 3-2-1 countdown.
-4. When the heat ends, the podium shows on the Big screen and each driver gets a result image
-   (**Image** downloads it, the copy button puts it on the clipboard).
+### The Operator
+☰ (top left) opens the menu. Each item is a **module** with a page for its settings:
+
+| Menu item | What's there |
+|---|---|
+| **Race** | the dashboard |
+| **Cars & transponders** | add cars, names, one or two colours, register each transponder |
+| **Tracks** | your tracks, which one is active, minimum lap, ✎ track builder, **Assembly ↗** sheet |
+| **Results** | today's heats and each driver's result image |
+| **Kiosk** | the sign-up queue and the kiosk's settings (when the kiosk is on) |
+| **Brand** | club name, second line, accent colour, logo |
+| **Timing** | the timing device, connection, diagnostics and the log |
+
+The header shows the connection, the race phase, the timing source and the active track.
+
+### The dashboard
+The dashboard is a canvas of **widgets**:
+- Next heat, Race control, Heat planner, Cars, Track, Big screen (live thumbnails of each choice), Results
+  and Log.
+- Press **✎ edit** in the header to change it. The header turns into the edit toolbar:
+  - **Add** a widget;
+  - drag a widget to move it;
+  - drag its corner to resize it;
+  - ✕ takes it off.
+- **Layout** loads a saved arrangement, and **Save layout** keeps the current one under a name. Saved
+  layouts are stored on the race computer, so every tablet can load them. **Desktop** is the built-in
+  default.
+- Each device remembers its own dashboard.
+
+### Running a heat
+1. **Cars & transponders:** add your cars, then press **Register transponder** and drive each car over the
+   loop. A car with a red **!** has no transponder and won't count laps.
+2. **Tracks:** add your track and set its minimum lap, just under the fastest possible lap. There is always
+   one active track.
+3. **Next heat:** name, Race or Qualify, time or laps, and a driver for each car (or **Put in Next heat**
+   from the Heat planner). **Send to grid →** shows the grid on the big screen.
+4. **Start** runs the 3-2-1 countdown. **Chequered flag** ends a heat early; **Abort** cancels it.
+   ± fixes a lap; inferred laps can be undone.
+5. At the end the big screen shows the podium. Under **Today's results**, **Image** downloads each driver's
+   result image and the copy button puts it on the clipboard.
+
+The **Big screen** widget switches what the big screen shows: **Automatic** follows the race, or force the
+**Club logo** or the **Standings**.
+
+![Cars with one- and two-colour liveries](docs/images/cars.png)
+
+### Kiosk: people sign up themselves
+Turn it on with `"extensions": ["kiosk"]` (see [Configuration](#configuration)).
+- **Signing up:** on an iPad at the desk, open `http://<computer's address>:1228/kiosk`. People type their
+  name and WhatsApp number (email optional) and tick the consent box. They see their place in line.
+- **The Heat planner** widget shows who's next, one person per car that can count laps. **Put in Next
+  heat** fills in the drivers. When the heat finishes, those people are marked as raced.
+- **The Kiosk page:** setup on the left (title, ask for email, consent text, how many days contacts are
+  kept); every sign-up on the right, filtered by Waiting, Called, Raced or All, with search.
+
+**Before you leave the iPad where the public can reach it, set an operator PIN** (see below). Otherwise
+anyone at the iPad could open the Operator.
+
+<img src="docs/images/kiosk.png" alt="The kiosk sign-up screen" width="300">
+
+### Operator PIN
+Without a PIN, every device on the network can run races, which is fine for a private setup. With
+`"operatorPin": "2468"` (your own 4–12 digits):
+- the race computer itself never asks for it;
+- other devices type it once at `/login`;
+- the big screen and the kiosk keep working, but can't run anything.
+
+### Track builder and assembly sheet
+In **Tracks**, ✎ opens the builder: draw your track on a grid of modular tiles (endoTRAX, Kyosho 50 and
+others), place the finish line, and view it in 2D, isometric (click **ISO** again to turn it) or 3D.
+**Assembly ↗** opens a printable sheet (or PDF) with:
+- the parts list, each kind of piece lettered A, B, C…;
+- a map of the whole track with that letter on every piece, so it's easy to build.
+
+![Assembly sheet](docs/images/assembly.png)
+
+## Configuration
+
+Everything works without a config file. To change things, create `minirc.config.json`:
+- **Desktop app:**
+  - macOS: `~/Library/Application Support/miniRC/minirc.config.json`
+  - Windows: `%APPDATA%\miniRC\minirc.config.json`
+- **From source:** the project folder (copy `minirc.config.example.json`).
+
+Restart the app after changing it.
+
+```json
+{
+  "source": "sim",
+  "httpPort": 1228,
+  "formats": ["race", "qualify"],
+  "layout": "desktop",
+  "storage": "local",
+  "sinks": [],
+  "extensions": ["kiosk"],
+  "operatorPin": "2468"
+}
+```
+
+| Key | Default | What it does |
+|---|---|---|
+| `source` | `"sim"` | Timing hardware: `sim`, `easylap` or `serial` (Kyosho). The desktop app's launcher sets it for you |
+| `httpPort` | `1228` | Port of the Operator, big screen and kiosk |
+| `formats` | all | Race formats offered in Next heat |
+| `layout` | `"desktop"` | Dashboard a device starts with when it has none of its own |
+| `storage` | `"local"` | Where data is kept (see [Building on it](#building-on-it)) |
+| `sinks` | `[]` | Send live race events elsewhere; `"log"` writes them to `captures/` |
+| `extensions` | `[]` | Add-ons to turn on, e.g. `"kiosk"` |
+| `operatorPin` | none | 4–12 digits; see [Operator PIN](#operator-pin) |
+
+Extensions take options as an object: `"extensions": [{ "id": "kiosk", "keepDays": 14 }]`. The kiosk's
+options (`title`, `askEmail`, `consentText`, `keepDays`) are defaults; the Kiosk page in the Operator can
+change them.
+
+Environment variables override the file: `SOURCE`, `HTTP_PORT`, `PORT` (Kyosho serial port).
+
+## Your data and privacy
+
+Everything stays on the race computer. Nothing is sent anywhere unless you add a storage or sink that
+does.
+- **Your data** (cars, tracks, settings, logo, saved layouts, results) is in the `data/` folder: the app's
+  folder above for the desktop app, the project folder from source. Results are in `minirc.db` and as
+  `results/*.json`.
+- **Kiosk sign-ups** are the only personal data:
+  - only operator screens see them (never the kiosk, the big screen, results, logs or result images);
+  - each one keeps the consent text the person agreed to;
+  - they are deleted automatically after the number of days you set;
+  - **✕** deletes a person at once, if someone asks.
+- **Raw bytes from the timing hardware** go to `captures/`, to help when reporting a hardware problem.
+  **Export diagnostics** (Timing page) saves the recent log, the cars and the system info.
+- **Who can connect:** only the app's own pages. Other websites open in the same browser are refused, and
+  the server only answers to local addresses (IP, `localhost`, `.local`…). See
+  [docs/protocol.md](docs/protocol.md#who-may-connect).
 
 ## Race rules
 
 - The first crossing only opens lap 1 (cars start behind the line).
-- Minimum lap of 3 s (double-read filter).
-- Time mode: at zero, each car completes the lap it is on; 20 s grace period.
-- Laps mode: the first car to complete N laps ends the race; the others finish their lap.
-- Qualify: ranked by best lap.
-- Manual ±1 lap per car.
-- Missed laps (two cars crossing together) are inferred from the car's pace (±20%) and marked in the
-  Operator with "undo". Inferred or manual laps never count as a best lap.
+- Reads faster than the track's minimum lap are ignored (double-read filter).
+- **Time:** at zero, each car completes the lap it's on; 20 s grace period.
+- **Laps:** the first car to complete N laps ends the race; the others finish their lap.
+- **Qualify:** ranked by best lap.
+- Laps missed because two cars crossed together are inferred from the car's pace (±20%), marked in the
+  Operator with **undo**, and never count as a best lap. Neither do manual ±1 laps.
 
-## Project layout
+## Building on it
 
-The app is built from modules, each with its own folder and registry. Turn them on in `minirc.config.json`.
-To add timing hardware, a race format, an Operator layout or anything else, see [CONTRIBUTING.md](CONTRIBUTING.md).
+miniRC is built from modules, each one a folder with a registry. You can add one without touching the
+rest:
+
+| Module type | Folder | Examples |
+|---|---|---|
+| Timing hardware | `src/sources/` | simulator, EasyLAP USB, Kyosho |
+| Race format | `src/formats/` | race, qualify (time attack, best 3 laps…) |
+| Extension | `src/extensions/` | the kiosk (championships, points…) |
+| Storage | `src/storage/` | local (your own server or database) |
+| Sink | `src/sinks/` | log (forward live events anywhere) |
+| Operator module / widget | `public/operator/`, or an extension | Cars, Tracks, Heat planner… |
+
+Where to read next:
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to add each kind of module, with working examples.
+- [docs/protocol.md](docs/protocol.md): every message between the server and the screens.
+- [docs/widgets.md](docs/widgets.md): the widget design system (how pages and widgets look and behave).
+
+## Development
+
+```bash
+npm test             # all tests (engine, formats, access, kiosk, grid…)
+npm run dist:win     # Windows x64 installer
+npm run dist:mac     # macOS installer (Apple silicon + Intel)
+npm run track-lab    # Track Lab: tune the 3D track look at http://localhost:1229, with the app open
+npm run capture      # log raw bytes from a serial lap counter
+```
 
 ```
-src/engine.ts          race engine (state machine, tested)
-src/server.ts          wires everything together; the pieces are in src/server/
-src/config.ts          minirc.config.json loader
-src/sources/           timing hardware: simulator, EasyLAP USB, Kyosho reader
-src/formats/           race formats: race, qualify
-src/extensions/        add-ons (championships, roles, …)
-src/storage/           where data is kept (local: data/ folder + SQLite)
-src/sinks/             live events sent elsewhere (off by default)
-public/screen.*        big screen, 1920×1080 scaled
-public/operator.*      Operator shell; panels and layouts in public/operator/
+src/engine.ts          race engine (state machine)
+src/server.ts          wires the modules together; the pieces are in src/server/
+src/sources/  src/formats/  src/extensions/  src/storage/  src/sinks/    modules (see above)
+public/operator.*      Operator shell; panels, layouts and the widget canvas in public/operator/
+public/screen.*        big screen (a 1920×1080 stage, scaled to fit)
+public/builder.*       track builder; public/assembly.* the assembly sheet
 public/card.js         result image
-electron/              desktop app: main.cjs, launch panel, default cars
-tools/                 raw serial capture, Track Lab
-docs/protocol.md       messages between the server and the screens
-data/                  your cars, tracks, settings, logo, minirc.db, results/*.json (not in git)
+electron/              desktop app
+tools/                 serial capture, Track Lab
+docs/                  protocol, widget design system, design specs
 ```
-
-Logs of raw bytes from the timing hardware go to `captures/`. In the desktop app, **Export diagnostics**
-zips logs, cars and recent results to share when reporting a hardware problem.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). miniRC is an independent project and is not affiliated with Kyosho,
-Robitronic or any other manufacturer.
+MIT, see [LICENSE](LICENSE).
+
+miniRC is an independent project. It is not affiliated with Kyosho, Robitronic, endoTRAX or any other
+manufacturer.

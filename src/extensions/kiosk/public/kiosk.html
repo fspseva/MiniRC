@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Join the race</title>
+<link rel="stylesheet" href="/base.css">
+<style>
+  html, body { height: 100%; }
+  body { display: grid; grid-template-rows: auto 1fr; padding: 0; font-size: 18px; border-top: 8px solid var(--accent); }
+  /* club brand, as on the big screen: the logo, or the club name as a wordmark with the second line in the accent colour */
+  .brand { padding: 48px 32px 8px; display: grid; place-items: center; text-align: center; }
+  .brand img { max-height: 140px; max-width: min(520px, 90vw); object-fit: contain; }
+  .brand h1 { font-weight: 900; font-stretch: 62%; font-size: clamp(64px, 14vw, 128px); line-height: .88; letter-spacing: .01em; text-transform: uppercase; }
+  .brand h1 span { color: var(--accent); }
+  main { width: min(560px, 100%); margin: 0 auto; padding: 32px 32px 48px; align-self: start; }
+  h2 { font-size: 40px; font-weight: 800; line-height: 1.05; margin-bottom: 8px; }
+  .waiting { color: var(--fg-60); margin-bottom: 28px; }
+  label { display: block; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-60); margin: 18px 0 8px; }
+  label small { text-transform: none; letter-spacing: 0; color: var(--fg-35); }
+  input[type=text], input[type=tel], input[type=email] { width: 100%; background: var(--fg-06); color: var(--fg); border: 1px solid var(--fg-12); padding: 16px; font: inherit; font-size: 22px; border-radius: 0; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .consent { display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; margin: 26px 0; font-size: 15px; color: var(--fg-60); line-height: 1.45; cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .consent input { width: 26px; height: 26px; accent-color: var(--accent); margin-top: 2px; }
+  button { width: 100%; padding: 20px; font: inherit; font-size: 20px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--accent); color: var(--bg); border: 0; cursor: pointer; }
+  button:disabled { opacity: .4; }
+  #err { color: #ff8a7a; min-height: 26px; margin-top: 14px; }
+  .done { text-align: center; }
+  .done .pos { font-size: 120px; font-weight: 800; color: var(--accent); line-height: 1; margin: 24px 0; }
+  .done p { color: var(--fg-60); }
+  .offline { position: fixed; top: 0; left: 0; right: 0; padding: 10px; text-align: center; background: #c0392b; font-size: 14px; display: none; }
+  .offline.on { display: block; }
+</style>
+</head>
+<body>
+<div class="offline" id="offline">Connecting…</div>
+<div class="brand" id="brand"></div>
+<main>
+  <form id="form" autocomplete="off">
+    <h2 id="title">Join the next race</h2>
+    <div class="waiting" id="waiting"></div>
+    <label for="name">Your name</label>
+    <input type="text" id="name" maxlength="30" autocapitalize="words" required>
+    <label for="whatsapp">WhatsApp <small>with area code</small></label>
+    <input type="tel" id="whatsapp" maxlength="24" inputmode="tel" required>
+    <div id="f-email">
+      <label for="email">Email <small>optional</small></label>
+      <input type="email" id="email" maxlength="120" inputmode="email">
+    </div>
+    <label class="consent"><input type="checkbox" id="consent"><span id="consent-t"></span></label>
+    <button type="submit" id="go">Join the queue</button>
+    <div id="err"></div>
+  </form>
+  <div class="done" id="done" hidden>
+    <h2>You're in, <span id="d-name"></span>!</h2>
+    <div class="pos" id="d-pos"></div>
+    <p>in line. We'll call you for your race.</p>
+  </div>
+</main>
+<script type="module" src="/ext/kiosk/kiosk.js"></script>
+</body>
+</html>

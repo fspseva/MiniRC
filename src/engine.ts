@@ -378,6 +378,7 @@ export class RaceEngine extends EventEmitter {
         driver: r.entry.driver,
         carName: r.car.name,
         color: r.car.color,
+        color2: r.car.color2 ?? null,
         laps,
         lastLapMs: times.at(-1) ?? null,
         bestLapMs: this.bestLap(r),

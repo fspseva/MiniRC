@@ -1,10 +1,11 @@
 // Next heat: name, race format, time or laps, drivers per car → Send to grid. Shown small on the Big screen.
 
-import { esc } from '/client.js';
+import { esc, carLabel, livery } from '/client.js';
+import { BANG } from '../ui.js';
 import { isLive } from '../ui.js';
 
 const HTML = `
-  <div class="sec-head">
+  <div class="w-head">
     <h2>Next heat</h2>
     <button class="btn sm" id="b-reset" title="clears the drivers and bumps the heat number; the current heat is not touched">New heat</button>
   </div>
@@ -20,12 +21,12 @@ const HTML = `
     <div id="f-laps" hidden><label>Laps</label><input id="laps" type="number" min="1" max="500" value="20"></div>
   </div>
 
-  <h2 style="margin-top:20px">Drivers · car</h2>
+  <h2 style="margin-top:20px">Drivers and cars</h2>
   <div id="entries"></div>
 
   <div class="btns">
-    <button class="btn primary" id="b-grid">Send to grid →</button>
     <button class="btn" id="b-fill">Fill test names</button>
+    <button class="btn primary" id="b-grid">Send to grid →</button>
   </div>
   <div id="err"></div>`;
 
@@ -76,7 +77,7 @@ export default {
         <div class="entry" data-car="${esc(c.id)}">
           <input type="checkbox" checked>
           <input class="driver" placeholder="Driver name" autocomplete="off">
-          <div class="car ${c.tag ? '' : 'notag'}" title="${c.tag ? esc(c.name) : 'this car has no transponder yet'}"><span class="sw" style="background:${esc(c.color)}"></span><span class="lbl">Car ${esc(c.id)} · ${esc(c.name)}</span></div>
+          <div class="car ${c.tag ? '' : 'notag'}" title="${c.tag ? esc(c.name) : 'this car has no transponder yet'}"><span class="sw" style="background:${esc(livery(c.color, c.color2))}"></span>${c.tag ? '' : BANG}<span class="lbl">${esc(carLabel(c))}</span></div>
         </div>`).join('') : '<div class="empty">Add cars below first.</div>';
       load(typed.length ? typed : null);
     }
@@ -173,6 +174,18 @@ export default {
       // the form stays free during a race; it just can't be sent to the grid
       $('b-grid').disabled = isLive(s);
       $('b-grid').title = isLive(s) ? 'wait for the current heat to finish' : '';
+    });
+    // another panel (e.g. the kiosk's Heat planner) fills the drivers: cars with a transponder first
+    ctx.on('next-heat.fill', ({ drivers }) => {
+      const tagged = new Set((ctx.state?.cars ?? []).filter((c) => c.tag).map((c) => c.id));
+      const order = [...rows()].sort((a, b) => Number(tagged.has(b.dataset.car)) - Number(tagged.has(a.dataset.car)));
+      order.forEach((r, i) => {
+        const name = drivers[i] ?? '';
+        r.querySelector('input[type=checkbox]').checked = !!name;
+        r.querySelector('.driver').value = name;
+      });
+      $('err').textContent = drivers.length > order.length ? `Only ${order.length} cars: ${drivers.length - order.length} driver(s) left out.` : '';
+      save();
     });
     ctx.on('send', () => { $('err').textContent = ''; });
     ctx.on('error', (m) => { pendingAdvance = null; $('err').textContent = m; });

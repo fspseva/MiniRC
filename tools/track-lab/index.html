@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Track Lab · miniRC</title>
+<title>Track Lab</title>
 <link rel="stylesheet" href="/base.css">
 <script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js" } }</script>
 <style>
-  /* Same layout as Haven's Card Lab: a column of sliders on the left, the render on the right. */
+  /* A column of sliders on the left, the render on the right. */
   body { margin: 0; display: flex; height: 100vh; font-size: 12px; }
   aside { width: 340px; flex: none; padding: 20px 18px 28px; border-right: 1px solid var(--fg-12); overflow-y: auto; scrollbar-width: thin; }
   h1 { font-size: 13px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; margin: 0 0 4px; }
   h1::before { content: ''; display: inline-block; width: 7px; height: 7px; background: var(--accent); margin-right: 10px; vertical-align: 1px; }
   .sub { color: var(--fg-35); font-size: 11px; margin-bottom: 18px; }
+  h2 .sub { color: var(--fg); letter-spacing: .14em; }
   h2 { display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--fg-35); margin: 20px 0 8px; }
   h2::after { content: ''; flex: 1; height: 1px; background: var(--fg-12); }
   .seg { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -59,12 +60,12 @@
   <div class="seg" id="brands"></div>
   <h2>View</h2>
   <div class="seg" id="modes">
-    <button data-mode="spin" class="on">Spin</button><button data-mode="low">Fly low · opening</button><button data-mode="high">Fly high · results</button>
+    <button data-mode="spin" class="on">Spin</button><button data-mode="low">Fly low (opening)</button><button data-mode="high">Fly high (results)</button>
   </div>
   <div class="sub" id="fly-note" style="margin:6px 0 0"></div>
   <div class="sub" style="margin:8px 0 0">Every setting below is for <b id="for-brand">endoTRAX</b> only.</div>
   <div id="groups"></div>
-  <h2>Material · <span id="mat-brand">endoTRAX</span></h2>
+  <h2>Material <span class="sub" id="mat-brand">endoTRAX</span></h2>
   <div id="materials"></div>
   <h2>Background</h2>
   <div class="seg" id="grounds">

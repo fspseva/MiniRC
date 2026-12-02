@@ -12,7 +12,7 @@ import type { Snapshot } from '../types.ts';
 import { LocalStorage } from './local.ts';
 
 export interface StoredResult {
-  id: number; driver: string; carId: string; carName: string; carColor: string;
+  id: number; driver: string; carId: string; carName: string; carColor: string; carColor2: string | null;
   pos: number; laps: number; bestMs: number | null; totalMs: number | null; gap: unknown;
 }
 export interface StoredHeat {

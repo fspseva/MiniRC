@@ -97,10 +97,11 @@ export class TrackStore {
         warnings.push(`track "${String(t?.name ?? '?')}" ignored: invalid in the tracks file`);
       }
     }
-    let activeId: string | null = null;
-    if (raw?.activeId != null) {
-      if (tracks.some((t) => t.id === raw.activeId)) activeId = raw.activeId;
-      else warnings.push('the active track was invalid; no track is active (minimum lap 3.0 s)');
+    // a race needs an active track: whenever there are tracks, one of them is active
+    let activeId: string | null = tracks.some((t) => t.id === raw?.activeId) ? raw.activeId : null;
+    if (activeId === null && tracks.length) {
+      activeId = tracks[0].id;
+      warnings.push(raw?.activeId != null ? `the active track was invalid; "${tracks[0].name}" is now active` : `"${tracks[0].name}" is now the active track`);
     }
     return new TrackStore(doc, { activeId, tracks }, warnings);
   }
@@ -133,11 +134,13 @@ export class TrackStore {
     });
   }
 
+  /** The last track can't be removed (a race needs one); removing the active one makes the first other track active. */
   remove(id: string): Promise<void> {
     return this.mutate((s) => {
       find(s, id);
+      if (s.tracks.length === 1) throw new Error('Keep at least one track: a race needs an active track. Add another one first.');
       s.tracks = s.tracks.filter((t) => t.id !== id);
-      if (s.activeId === id) s.activeId = null;
+      if (s.activeId === id) s.activeId = s.tracks[0].id;
     });
   }
 

@@ -20,7 +20,7 @@ async function makeCtx() {
   const ctx = {
     config: { source: 'sim', httpPort: 0 }, engine, storage: new LocalStorage(dir, join(dir, 't.db')),
     source: null as any, cars: [], hub: new Hub(), http: new Http(dir), events: new Events(log), log,
-    isLive: () => false, maxCars: 10,
+    isLive: () => false, maxCars: 10, modules: [],
   } satisfies ServerContext;
   return { ctx, logs, dir };
 }

@@ -17,8 +17,8 @@ function sample(name, brand, path) {
   return { id: `sample-${brand}`, name, layout };
 }
 const SAMPLES = [
-  sample('Sample · club ring', 'endotrax', [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [5, 1], [5, 2], [4, 2], [3, 2], [3, 1], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]]),
-  sample('Sample · Kyosho kit', 'kyosho', [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [2, 2], [2, 1], [1, 1], [0, 1]]),
+  sample('Club ring (sample)', 'endotrax', [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [5, 1], [5, 2], [4, 2], [3, 2], [3, 1], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]]),
+  sample('Kyosho kit (sample)', 'kyosho', [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [2, 2], [2, 1], [1, 1], [0, 1]]),
 ];
 
 let saved = [];                              // tracks with a drawing, from the server
@@ -117,7 +117,7 @@ function setAll(next) {
 }
 
 // ---------- camera mode (spin, or fly along the racing line) ----------
-const GROUP_MODE = { 'Camera': 'spin', 'Animation': 'spin', 'Fly low · heat opening': 'low', 'Fly high · results': 'high' };
+const GROUP_MODE = { 'Camera': 'spin', 'Animation': 'spin', 'Fly low (heat opening)': 'low', 'Fly high (results)': 'high' };
 function syncMode() {
   const m = view.mode();
   for (const b of $('modes').children) b.classList.toggle('on', b.dataset.mode === m);
