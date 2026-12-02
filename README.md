@@ -156,7 +156,8 @@ Without a PIN, every device on the network can run races, which is fine for a pr
 - other devices type it once at `/login`;
 - the big screen and the kiosk keep working, but can't run anything.
 - after 5 wrong PINs a device has to wait a minute, then 2, 4… up to an hour; 30 wrong PINs from all
-  devices within 10 minutes pause PIN logins for 5 minutes. A login lasts 30 days. Use 6 digits or more.
+  devices within 10 minutes pause PIN logins for 5 minutes, except for devices that have logged in before.
+  A login lasts 30 days. Use 6 digits or more.
 
 ### Track builder and assembly sheet
 In **Tracks**, ✎ opens the builder: draw your track on a grid of modular tiles (endoTRAX, Kyosho 50 and

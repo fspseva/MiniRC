@@ -105,3 +105,11 @@ test('PIN: many addresses can\'t get around the limit (overall cap, IPv6 grouped
   for (let i = 0; i < 30; i++) a.login('000000', fakeRes(), `10.0.${i}.1`);   // one wrong try from each of 30 addresses
   assert.match(a.login('246813', fakeRes(), '10.9.9.9').error!, /Too many tries/);
 });
+
+test('PIN: a pause doesn\'t stop a device that has logged in before', () => {
+  const a = new Access('246813');
+  assert.deepEqual(a.login('246813', fakeRes(), '192.168.1.40'), { ok: true });   // the operator's tablet, earlier
+  for (let i = 0; i < 30; i++) a.login('000000', fakeRes(), `10.0.${i}.1`);
+  assert.match(a.login('246813', fakeRes(), '10.9.9.9').error!, /Too many tries/);
+  assert.deepEqual(a.login('246813', fakeRes(), '192.168.1.40'), { ok: true });
+});

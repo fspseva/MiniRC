@@ -41,6 +41,7 @@ export class Access {
   private fails = new Map<string, { n: number; locks: number; until: number; at: number }>(); // per device
   private recent: number[] = [];      // times of wrong PINs from every device (for the overall cap)
   private pausedUntil = 0;
+  private trusted = new Set<string>();   // devices that have typed the right PIN before: a pause doesn't stop them
 
   constructor(pin: unknown) {
     this.pin = typeof pin === 'string' && /^\d{4,12}$/.test(pin) ? pin : null;
@@ -61,14 +62,16 @@ export class Access {
   }
 
   /** POST /api/login { pin } → a session cookie for this browser. After 5 wrong PINs a device waits a minute,
-   *  then 2, 4… up to an hour; 30 wrong PINs from all devices in 10 minutes pause every PIN login for 5. */
+   *  then 2, 4… up to an hour; 30 wrong PINs from all devices in 10 minutes pause PIN logins for 5, except
+   *  for devices that have logged in before. */
   login(pin: unknown, res: ServerResponse, ip = ''): { ok: boolean; error?: string } {
     if (!this.pin) return { ok: true };
     const now = Date.now();
     const key = deviceKey(ip);
     this.prune(now);
     const wait = (until: number) => ({ ok: false, error: `Too many tries. Wait ${Math.ceil((until - now) / 60_000)} min.` });
-    if (this.pausedUntil > now) return wait(this.pausedUntil);
+    // the overall pause only holds back devices that have never logged in (and never this computer)
+    if (this.pausedUntil > now && !this.trusted.has(key)) return wait(this.pausedUntil);
     const f = this.fails.get(key) ?? { n: 0, locks: 0, until: 0, at: now };
     if (f.until > now) return wait(f.until);
     const a = Buffer.from(String(pin ?? '')), b = Buffer.from(this.pin);
@@ -82,6 +85,8 @@ export class Access {
       return { ok: false, error: 'Wrong PIN.' };
     }
     this.fails.delete(key);
+    this.trusted.add(key);
+    if (this.trusted.size > MAX_TRACKED) this.trusted.delete(this.trusted.values().next().value!);
     const token = randomBytes(24).toString('hex');
     for (const [t, exp] of this.sessions) if (exp <= now) this.sessions.delete(t);
     this.sessions.set(token, now + SESSION_DAYS * 86_400_000);
