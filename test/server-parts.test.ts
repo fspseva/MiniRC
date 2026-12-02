@@ -82,7 +82,7 @@ test('hub and http: a command or route can only be registered once; routes live 
 
 test('log sink writes one JSON line per event', async () => {
   const dir = await tmp();
-  const sink = await SINKS.log.create({ options: { id: 'log' }, capturesDir: dir, log: () => {} });
+  const sink = await SINKS.log.create({ options: { id: 'log' }, capturesDir: dir, dataDir: dir, version: 'test', log: () => {} });
   sink.handle({ type: 'lap', at: '2026-11-30T10:00:00.000Z', lap: 1 });
   await new Promise((r) => setTimeout(r, 100));
   const files = await readdir(dir);

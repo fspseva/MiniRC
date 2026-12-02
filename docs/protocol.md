@@ -187,3 +187,24 @@ being an ISO time.
 | `<extension>.<name>` | whatever the extension sends |
 
 The `log` sink (`"sinks": ["log"]`) writes them to `captures/events-<date>.log`, one per line.
+
+### Remote sink (your own server)
+`"sinks": [{ "id": "remote", "url": "https://…", "key": "…" }]` sends the events to your server
+(`src/sinks/remote.ts`):
+
+```
+POST <url>
+authorization: Bearer <key>
+content-type: application/json
+
+{ "app": "MiniRC", "version": "0.2.0", "batch": "<uuid>", "events": [ { "type": "lap", "at": "…", … }, … ] }
+```
+
+- **Delivery:** any 2xx answer counts as delivered. Events arrive in order, up to `maxBatch` per request.
+- **Retries:** after a failure the same events are sent again with the **same `batch` id**, so a server that
+  already stored that batch should ignore it.
+- **Offline:** events wait in a queue kept in `data/remote-queue-*.json` while the server can't be reached,
+  retried with a growing wait (up to a minute).
+- **Options:** `batchMs` (1000), `maxBatch` (200), `maxQueue` (20000), `timeoutMs` (10000), `only` (event
+  types to send).
+- **Address:** `url` must be `https://`; plain `http://` only on this computer or the local network.

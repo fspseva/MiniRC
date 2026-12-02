@@ -199,7 +199,7 @@ Restart the app after changing it.
 | `formats` | all | Race formats offered in Next heat |
 | `layout` | `"desktop"` | Dashboard a device starts with when it has none of its own |
 | `storage` | `"local"` | Where data is kept (see [Building on it](#building-on-it)) |
-| `sinks` | `[]` | Send live race events elsewhere; `"log"` writes them to `captures/` |
+| `sinks` | `[]` | Send live race events elsewhere: `"log"` writes them to `captures/`; `remote` sends them to your server (below) |
 | `extensions` | `[]` | Add-ons to turn on, e.g. `"kiosk"` |
 | `operatorPin` | none | 4–12 digits; see [Operator PIN](#operator-pin-optional) |
 
@@ -209,10 +209,27 @@ change them.
 
 Environment variables override the file: `SOURCE`, `HTTP_PORT`, `PORT` (Kyosho serial port).
 
+### Sending races to your own server
+To get every race on your own server (a website with live timing, a league table, your club's database),
+add the `remote` sink:
+
+```json
+"sinks": [{ "id": "remote", "url": "https://your-server.example/minirc/events", "key": "a-long-secret" }]
+```
+
+- **What arrives:** MiniRC posts the race events to that address as JSON, with the key as
+  `authorization: Bearer …`: the green light (`heat.started`), every `lap`, and the final standings
+  (`heat.finished`).
+- **Offline:** the race never waits for the internet. Events wait in a queue (kept on disk) and go out when
+  the server is back.
+- **Limit what's sent:** `"only": ["heat.finished"]` sends just the results.
+
+The message format is in [docs/protocol.md](docs/protocol.md#remote-sink-your-own-server).
+
 ## Your data and privacy
 
-Everything stays on the race computer. Nothing is sent anywhere unless you add a storage or sink that
-does.
+Everything stays on the race computer. Nothing is sent anywhere unless you add a sink (such as `remote`)
+or a storage that does.
 - **Your data** (cars, tracks, settings, logo, saved layouts, results) is in the `data/` folder: the app's
   folder above for the desktop app, the project folder from source. Results are in `minirc.db` and as
   `results/*.json`.
@@ -248,7 +265,7 @@ rest:
 | Race format | `src/formats/` | race, qualify (time attack, best 3 laps…) |
 | Extension | `src/extensions/` | the kiosk (championships, points…) |
 | Storage | `src/storage/` | local (your own server or database) |
-| Sink | `src/sinks/` | log (forward live events anywhere) |
+| Sink | `src/sinks/` | log, remote (your own server) |
 | Operator module / widget | `public/operator/`, or an extension | Cars, Tracks, Heat planner… |
 
 Where to read next:

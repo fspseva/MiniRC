@@ -144,4 +144,5 @@ How widgets and pages must look (head, states, colours, one primary button) is i
 - **Storage** (`src/storage/index.ts`): implement `Storage`, add it to `STORAGES`, pick it with
   `"storage": "<id>"` or `{ "id": "<id>", ...options }`. Keep a local copy and sync in the background.
 - **Sink** (`src/sinks/index.ts`): implement `SinkPlugin`. `handle()` gets every event and must return at once.
-  Turn it on with `"sinks": ["<id>"]` or `[{ "id": "<id>", ...options }]`.
+  Turn it on with `"sinks": ["<id>"]` or `[{ "id": "<id>", ...options }]`. `src/sinks/remote.ts` is a complete
+  example: a queue kept on disk, batches, retries with a growing wait.

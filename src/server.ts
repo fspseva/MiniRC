@@ -17,7 +17,7 @@
 //   src/extensions/  everything else           src/server/    the modules wired below
 
 import { createServer } from 'node:http';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -25,7 +25,7 @@ import { RaceEngine } from './engine.ts';
 import { loadConfig } from './config.ts';
 import { SOURCES } from './sources/index.ts';
 import { STORAGES } from './storage/index.ts';
-import { SINKS } from './sinks/index.ts';
+import { SINKS, type Sink } from './sinks/index.ts';
 import { FORMATS } from './formats/index.ts';
 import { EXTENSIONS } from './extensions/index.ts';
 import { Hub } from './server/hub.ts';
@@ -97,13 +97,21 @@ const ctx: ServerContext = {
 };
 
 // ---------- sinks (live events out) ----------
+const sinks: Sink[] = [];
+const { version: APP_VERSION } = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
 for (const entry of Array.isArray(config.sinks) ? config.sinks : []) {
   const options = (typeof entry === 'string' ? { id: entry } : entry) as Record<string, unknown>;
   const plugin = SINKS[String(options?.id)];
   if (!plugin) { log(`config: unknown sink "${String(options?.id)}"; skipped`); continue; }
-  const sink = await plugin.create({ options, capturesDir: CAPTURES, log });
-  ctx.events.on('*', (ev) => sink.handle(ev));
-  log(`sink "${plugin.id}" on`);
+  try {
+    const sink = await plugin.create({ options, capturesDir: CAPTURES, dataDir: DATA, version: APP_VERSION, log });
+    ctx.events.on('*', (ev) => sink.handle(ev));
+    sinks.push(sink);
+    log(`sink "${plugin.id}" on`);
+  } catch (e) {
+    // a sink that can't start (e.g. a bad url) never stops the app
+    log(`sink "${plugin.id}" could not start: ${(e as Error).message}`);
+  }
 }
 
 // ---------- modules (the order sets what a new screen receives first: state, settings, tracks, hello) ----------
@@ -141,10 +149,14 @@ source.on('passing', (p) => { if (!fleet.passing(p)) engine.passing(p); });
 source.on('log', (m) => log(m));
 
 // Ctrl+C: release the device (e.g. switch off the reader's auto mode) before exiting.
-process.on('SIGINT', async () => {
+// Closing: release the device, and let sinks keep what they haven't sent yet.
+async function shutdown() {
   await source.close?.().catch(() => {});
+  await Promise.all(sinks.map((s) => s.close?.().catch(() => {})));
   process.exit(0);
-});
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
 
 // ---------- start ----------
 const server = createServer(http.handle);

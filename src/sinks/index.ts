@@ -28,6 +28,10 @@ export interface SinkContext {
   options: Record<string, unknown>;
   /** Folder for logs (MINIRC_CAPTURES). */
   capturesDir: string;
+  /** Folder for the app's data (MINIRC_DATA): e.g. a queue kept while offline. */
+  dataDir: string;
+  /** MiniRC's version (package.json). */
+  version: string;
   log(m: string): void;
 }
 
@@ -52,4 +56,7 @@ const log: SinkPlugin = {
   },
 };
 
-export const SINKS: Record<string, SinkPlugin> = { log };
+import { remote } from './remote.ts';
+
+/** Every sink in the repo, by id. None is on unless listed in "sinks". */
+export const SINKS: Record<string, SinkPlugin> = { log, remote };
