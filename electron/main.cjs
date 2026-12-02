@@ -1,8 +1,8 @@
-// miniRC — desktop app (Electron) for non-technical users.
+// MiniRC — desktop app (Electron) for non-technical users.
 //
 // Opens a panel; the user picks "Simulator" or "EasyLAP USB"; the app starts the usual server
 // (src/server.ts, port 1228) in a separate process and opens the Operator and the Big screen (2nd monitor if present).
-// Data and logs live in app.getPath('userData') (Windows: %APPDATA%\miniRC), never inside the package.
+// Data and logs live in app.getPath('userData') (Windows: %APPDATA%\MiniRC), never inside the package.
 
 const { app, BrowserWindow, ipcMain, screen, shell, dialog, utilityProcess } = require('electron');
 const fs = require('node:fs');
@@ -15,7 +15,7 @@ let PORT = PREFERRED_PORT;          // may move to 1229, 1230… if another prog
 let BASE = `http://localhost:${PORT}`;
 const APP_DIR = app.getAppPath();
 
-app.setName('miniRC');
+app.setName('MiniRC');
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 
 let dirs;              // folders in userData (set on ready)
@@ -28,7 +28,7 @@ let launcher = null, operator = null, screenWin = null;
 
 /**
  * Up to 0.1.x the app was called "Mini RC Lite", with its data in a folder of that name. The first time
- * miniRC opens, it copies that data over (cars, tracks, settings, logo, results, captures, config).
+ * MiniRC opens, it copies that data over (cars, tracks, settings, logo, results, captures, config).
  * The old folder is never changed or removed.
  */
 function bringOverOldData(root) {
@@ -58,7 +58,7 @@ function setupDirs() {
   if (!fs.existsSync(cars)) fs.copyFileSync(path.join(__dirname, 'seed', 'cars.json'), cars);
   const day = new Date().toISOString().slice(0, 10);
   logStream = fs.createWriteStream(path.join(dirs.logs, `app-${day}.log`), { flags: 'a' });
-  appLog(`--- miniRC ${app.getVersion()}, Electron ${process.versions.electron}, Node ${process.versions.node}, ${os.platform()} ${os.release()} ${os.arch()}`);
+  appLog(`--- MiniRC ${app.getVersion()}, Electron ${process.versions.electron}, Node ${process.versions.node}, ${os.platform()} ${os.release()} ${os.arch()}`);
   appLog(`data in ${root}`);
   if (broughtFrom) appLog(`data from Mini RC Lite: ${broughtFrom.startsWith('failed') ? broughtFrom : `copied from ${broughtFrom}`}`);
 }
@@ -104,7 +104,7 @@ function startServer(source) {
       const child = utilityProcess.fork(path.join(APP_DIR, 'src', 'server.ts'), [], {
         cwd: APP_DIR,
         stdio: 'pipe',
-        serviceName: 'miniRC server',
+        serviceName: 'MiniRC server',
         env: {
           ...process.env,
           SOURCE: source,
@@ -126,7 +126,7 @@ function startServer(source) {
         const tail = recent.slice(-6).join(' | ');
         const busy = /EADDRINUSE/.test(tail);
         setStatus({ state: 'stopped', error: busy
-          ? `Port ${PORT} is already in use. Close any other copy of miniRC (or "npm start") and try again.`
+          ? `Port ${PORT} is already in use. Close any other copy of MiniRC (or "npm start") and try again.`
           : `The server stopped (code ${code}). See the log below.` });
         appLog(`server exited with code ${code}`);
         resolve(false);
@@ -179,7 +179,7 @@ function wireLinks(win) {
 function createLauncher() {
   launcher = new BrowserWindow({
     width: 980, height: 760, minWidth: 760, minHeight: 600,
-    title: 'miniRC', backgroundColor: '#0B0B0C', autoHideMenuBar: true,
+    title: 'MiniRC', backgroundColor: '#0B0B0C', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   });
   launcher.loadFile(path.join(__dirname, 'launcher.html'));
@@ -191,7 +191,7 @@ function openOperator() {
   const primary = screen.getPrimaryDisplay().workArea;
   operator = new BrowserWindow({
     x: primary.x + 40, y: primary.y + 30, width: Math.min(1400, primary.width - 80), height: Math.min(900, primary.height - 60),
-    title: 'miniRC — Operator', backgroundColor: '#0B0B0C', autoHideMenuBar: true,
+    title: 'MiniRC — Operator', backgroundColor: '#0B0B0C', autoHideMenuBar: true,
   });
   wireLinks(operator);
   operator.loadURL(`${BASE}/operator`);
@@ -205,10 +205,10 @@ function openScreen() {
   if (other) {
     const b = other.bounds;
     screenWin = new BrowserWindow({ x: b.x, y: b.y, width: b.width, height: b.height, fullscreen: true, frame: false,
-      title: 'miniRC — Big screen', backgroundColor: '#000000', autoHideMenuBar: true });
+      title: 'MiniRC — Big screen', backgroundColor: '#000000', autoHideMenuBar: true });
     appLog(`big screen fullscreen on the 2nd monitor (${b.width}×${b.height})`);
   } else {
-    screenWin = new BrowserWindow({ width: 1280, height: 760, title: 'miniRC — Big screen (double-click or F = fullscreen)',
+    screenWin = new BrowserWindow({ width: 1280, height: 760, title: 'MiniRC — Big screen (double-click or F = fullscreen)',
       backgroundColor: '#000000', autoHideMenuBar: true });
     appLog('only one monitor: big screen in a window (double-click or F = fullscreen)');
   }

@@ -1,4 +1,4 @@
-# miniRC protocol
+# MiniRC protocol
 
 **Version 1.** This is the contract between the server (`src/server.ts`) and every screen. A new screen
 or tool only needs this page. The browser helper `public/client.js` (`connect()`) implements the client

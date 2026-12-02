@@ -1,6 +1,6 @@
 // Track Lab, kept outside the app: tunes light, shadow and texture of the 3D track render.
 //
-//   1. open miniRC (or `npm start`) — the lab reads its tracks and saves the look into it
+//   1. open MiniRC (or `npm start`) — the lab reads its tracks and saves the look into it
 //   2. npm run track-lab          → http://localhost:1229
 //
 // Serves the lab pages, reuses the app's track modules (public/layout, three) and forwards /api and /ws to the

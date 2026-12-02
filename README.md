@@ -1,8 +1,8 @@
-# miniRC
+# MiniRC
 
 **Free lap timing and a big-screen race display for small RC clubs and indoor tracks.**
 
-miniRC runs on one computer, offline. Plug in a lap counter, open the **Operator** on that computer (or on a
+MiniRC runs on one computer, offline. Plug in a lap counter, open the **Operator** on that computer (or on a
 tablet), and put the **Big screen** on a TV or projector: live standings, overtakes, the chequered flag, a
 podium and a result image for every driver.
 
@@ -57,8 +57,8 @@ monitors, the big screen opens fullscreen on the second one.
 You need [Node.js](https://nodejs.org) 24 or newer.
 
 ```bash
-git clone https://github.com/fspseva/miniRC.git
-cd miniRC
+git clone https://github.com/fspseva/MiniRC.git
+cd MiniRC
 npm install
 npm run app          # the desktop app
 # or just the server, then open the pages in a browser:
@@ -144,14 +144,15 @@ Turn it on with `"extensions": ["kiosk"]` (see [Configuration](#configuration)).
 - **The Kiosk page:** setup on the left (title, ask for email, consent text, how many days contacts are
   kept); every sign-up on the right, filtered by Waiting, Called, Raced or All, with search.
 
-**Before you leave the iPad where the public can reach it, set an operator PIN** (see below). Otherwise
-anyone at the iPad could open the Operator.
+Without an operator PIN, anyone at the iPad could also open the Operator by typing its address. If that
+matters for you, see [Operator PIN](#operator-pin-optional).
 
 <img src="docs/images/kiosk.png" alt="The kiosk sign-up screen" width="300">
 
-### Operator PIN
-Without a PIN, every device on the network can run races, which is fine for a private setup. With
-`"operatorPin": "246813"` (your own 4–12 digits):
+### Operator PIN (optional)
+By default there is no PIN: every device on your network that opens the Operator can run races. That's
+the simplest setup and fine when you trust the network. If you want to restrict it, add
+`"operatorPin": "246813"` (your own 4–12 digits) to the [config](#configuration). Then:
 - the race computer itself never asks for it;
 - other devices type it once at `/login`;
 - the big screen and the kiosk keep working, but can't run anything.
@@ -172,8 +173,8 @@ others), place the finish line, and view it in 2D, isometric (click **ISO** agai
 
 Everything works without a config file. To change things, create `minirc.config.json`:
 - **Desktop app:**
-  - macOS: `~/Library/Application Support/miniRC/minirc.config.json`
-  - Windows: `%APPDATA%\miniRC\minirc.config.json`
+  - macOS: `~/Library/Application Support/MiniRC/minirc.config.json`
+  - Windows: `%APPDATA%\MiniRC\minirc.config.json`
 - **From source:** the project folder (copy `minirc.config.example.json`).
 
 Restart the app after changing it.
@@ -200,7 +201,7 @@ Restart the app after changing it.
 | `storage` | `"local"` | Where data is kept (see [Building on it](#building-on-it)) |
 | `sinks` | `[]` | Send live race events elsewhere; `"log"` writes them to `captures/` |
 | `extensions` | `[]` | Add-ons to turn on, e.g. `"kiosk"` |
-| `operatorPin` | none | 4–12 digits; see [Operator PIN](#operator-pin) |
+| `operatorPin` | none | 4–12 digits; see [Operator PIN](#operator-pin-optional) |
 
 Extensions take options as an object: `"extensions": [{ "id": "kiosk", "keepDays": 14 }]`. The kiosk's
 options (`title`, `askEmail`, `consentText`, `keepDays`) are defaults; the Kiosk page in the Operator can
@@ -238,7 +239,7 @@ does.
 
 ## Building on it
 
-miniRC is built from modules, each one a folder with a registry. You can add one without touching the
+MiniRC is built from modules, each one a folder with a registry. You can add one without touching the
 rest:
 
 | Module type | Folder | Examples |
@@ -282,5 +283,5 @@ docs/                  protocol, widget design system, design specs
 
 MIT, see [LICENSE](LICENSE).
 
-miniRC is an independent project. It is not affiliated with Kyosho, Robitronic, endoTRAX or any other
+MiniRC is an independent project. It is not affiliated with Kyosho, Robitronic, endoTRAX or any other
 manufacturer.

@@ -131,7 +131,7 @@ export default {
       const app = ctx.app ?? {};
       const urls = (app.urls?.length ? app.urls : [location.origin]).map((u) => `<code>${esc(u)}/kiosk</code>`).join('');
       $('link').innerHTML = `On the iPad, open ${urls}`;
-      $('warn').innerHTML = app.pin ? '' : '<div class="warn">No operator PIN is set: anyone using the kiosk iPad could open the Operator. Add <code>"operatorPin": "1234"</code> (your own digits) to minirc.config.json before putting the iPad out.</div>';
+      $('warn').innerHTML = app.pin ? '' : '<div class="hint" style="margin:0 0 16px">No operator PIN: someone at the iPad could also open the Operator. Optional: <code>"operatorPin"</code> in minirc.config.json (see the README).</div>';
     }
 
     $('list').addEventListener('click', (e) => {

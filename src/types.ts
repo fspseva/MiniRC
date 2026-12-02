@@ -1,4 +1,4 @@
-// Shared types for miniRC.
+// Shared types for MiniRC.
 
 import type { FormatDisplay } from './formats/index.ts';
 

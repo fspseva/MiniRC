@@ -1,6 +1,6 @@
 # Contributing
 
-miniRC is built from modules. Most changes touch one folder and one line in a registry, so several
+MiniRC is built from modules. Most changes touch one folder and one line in a registry, so several
 people can work at once without stepping on each other.
 
 ```

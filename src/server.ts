@@ -1,4 +1,4 @@
-// miniRC local server. This file only wires the modules together.
+// MiniRC local server. This file only wires the modules together.
 //   http://localhost:1228/screen    → big screen (display only)
 //   http://localhost:1228/operator  → race control
 //
@@ -153,7 +153,7 @@ await openSource(ctx, sourcePlugin, IN_APP);
 
 server.listen(config.httpPort, () => {
   const ips = Object.values(networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i!.address);
-  console.log(`\n  miniRC — source: ${source.name}`);
+  console.log(`\n  MiniRC — source: ${source.name}`);
   console.log(`  Big screen: http://localhost:${config.httpPort}/screen`);
   console.log(`  Operator:   http://localhost:${config.httpPort}/operator`);
   for (const ip of ips) console.log(`  On the network: http://${ip}:${config.httpPort}/operator`);

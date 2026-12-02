@@ -1,9 +1,9 @@
 {
   "name": "minirc",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "miniRC — free lap timing and big-screen race display for RC clubs",
+  "description": "MiniRC — free lap timing and big-screen race display for RC clubs",
   "engines": {
     "node": ">=24"
   },
@@ -33,10 +33,10 @@
     "electron-builder": "^26.18.0"
   },
   "main": "electron/main.cjs",
-  "author": "miniRC contributors",
+  "author": "MiniRC contributors",
   "build": {
     "appId": "org.minirclite.app",
-    "productName": "miniRC",
+    "productName": "MiniRC",
     "asar": false,
     "npmRebuild": false,
     "directories": {
@@ -70,12 +70,12 @@
       "perMachine": false,
       "runAfterFinish": true,
       "createDesktopShortcut": "always",
-      "shortcutName": "miniRC",
+      "shortcutName": "MiniRC",
       "deleteAppDataOnUninstall": false,
-      "artifactName": "miniRC-${version}-setup.${ext}"
+      "artifactName": "MiniRC-${version}-setup.${ext}"
     },
     "portable": {
-      "artifactName": "miniRC-${version}-portable.exe"
+      "artifactName": "MiniRC-${version}-portable.exe"
     },
     "mac": {
       "target": [
@@ -85,7 +85,7 @@
       ],
       "category": "public.app-category.sports",
       "identity": "-",
-      "artifactName": "miniRC-${version}-mac-${arch}.${ext}",
+      "artifactName": "MiniRC-${version}-mac-${arch}.${ext}",
       "hardenedRuntime": false
     }
   },
