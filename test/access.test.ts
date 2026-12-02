@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage } from 'node:http';
 import { WebSocket } from 'ws';
-import { Access } from '../src/server/access.ts';
+import { Access, deviceKey } from '../src/server/access.ts';
 import { Hub } from '../src/server/hub.ts';
 import { Http, json } from '../src/server/http.ts';
 
@@ -96,4 +96,12 @@ test('http: operator routes and pages need access; public ones don\'t', async ()
     assert.equal(r.status, 302);
     assert.equal(r.headers.get('location'), '/login?next=%2Foperator%3Flayout%3Dx');
   } finally { server.close(); }
+});
+
+test('PIN: many addresses can\'t get around the limit (overall cap, IPv6 grouped by /64)', () => {
+  assert.equal(deviceKey('2001:db8:1:2:aaaa::1'), deviceKey('2001:db8:1:2:bbbb:cc::9'));
+  assert.equal(deviceKey('::ffff:192.168.1.5'), '192.168.1.5');
+  const a = new Access('246813');
+  for (let i = 0; i < 30; i++) a.login('000000', fakeRes(), `10.0.${i}.1`);   // one wrong try from each of 30 addresses
+  assert.match(a.login('246813', fakeRes(), '10.9.9.9').error!, /Too many tries/);
 });
