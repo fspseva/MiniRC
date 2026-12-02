@@ -106,17 +106,17 @@ export const kiosk: Extension = {
       if (!whatsapp) throw new Error('Type a WhatsApp number with area code.');
       if (email === null) throw new Error('That email doesn’t look right (or leave it empty).');
       if (msg.consent !== true) throw new Error('Tick the box to agree, so we can call you.');
-      // the same phone already waiting: keep their place, update the name
+      // the same phone already waiting: keep their place and change nothing (a public screen never edits
+      // someone's details, and never shows them: the answer only repeats the name just typed)
       let p = people.find((q) => q.whatsapp === whatsapp && q.status === 'waiting');
-      if (p) { p.name = name; if (email) p.email = email; }
-      else {
+      if (!p) {
         if (people.length >= MAX_PEOPLE) throw new Error('The queue is full. Please ask at the desk.');
         p = { id: randomUUID(), name, whatsapp, email: email || null, joinedAt: Date.now(), consent: { at: Date.now(), text: consentText() }, status: 'waiting' };
         people.push(p);
       }
       await save();
       changed();
-      reply('joined', { name: p.name, position: waiting().indexOf(p) + 1 });
+      reply('joined', { name, position: waiting().indexOf(p) + 1 });
     }, 'public');
     x.onConnect((send) => send('public', publicState()), 'public');
 

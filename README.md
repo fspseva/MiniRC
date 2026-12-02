@@ -151,10 +151,12 @@ anyone at the iPad could open the Operator.
 
 ### Operator PIN
 Without a PIN, every device on the network can run races, which is fine for a private setup. With
-`"operatorPin": "2468"` (your own 4–12 digits):
+`"operatorPin": "246813"` (your own 4–12 digits):
 - the race computer itself never asks for it;
 - other devices type it once at `/login`;
 - the big screen and the kiosk keep working, but can't run anything.
+- after 5 wrong PINs a device has to wait a minute, then 2, 4… up to an hour (other devices aren't
+  affected), and a login lasts 30 days. Use 6 digits or more.
 
 ### Track builder and assembly sheet
 In **Tracks**, ✎ opens the builder: draw your track on a grid of modular tiles (endoTRAX, Kyosho 50 and
@@ -184,7 +186,7 @@ Restart the app after changing it.
   "storage": "local",
   "sinks": [],
   "extensions": ["kiosk"],
-  "operatorPin": "2468"
+  "operatorPin": "246813"
 }
 ```
 

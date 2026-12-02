@@ -16,10 +16,14 @@ export const allows = (have: Level, need: Level) => have === 'operator' || need 
 const COOKIE = 'minirc_session';
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 
+const SESSION_DAYS = 30;
+const MAX_TRIES = 5;                 // wrong PINs before a device has to wait
+const LOCK_MS = 60_000;              // first wait; doubles each time the device is locked again (up to an hour)
+
 export class Access {
   private pin: string | null;
-  private sessions = new Set<string>();
-  private misses: number[] = [];   // times of wrong PINs (last minute)
+  private sessions = new Map<string, number>();                                   // token → expires at
+  private fails = new Map<string, { n: number; locks: number; until: number }>(); // per device (IP address)
 
   constructor(pin: unknown) {
     this.pin = typeof pin === 'string' && /^\d{4,12}$/.test(pin) ? pin : null;
@@ -33,20 +37,31 @@ export class Access {
     if (!this.pin) return 'operator';
     if (LOOPBACK.has(req.socket.remoteAddress ?? '')) return 'operator';
     const token = cookie(req, COOKIE);
-    return token && this.sessions.has(token) ? 'operator' : 'public';
+    const expires = token ? this.sessions.get(token) : undefined;
+    if (expires && expires > Date.now()) return 'operator';
+    if (token) this.sessions.delete(token);
+    return 'public';
   }
 
-  /** POST /api/login { pin } → a session cookie for this browser. Wrong PINs slow down after 5 in a minute. */
-  login(pin: unknown, res: ServerResponse): { ok: boolean; error?: string } {
+  /** POST /api/login { pin } → a session cookie for this browser. After 5 wrong PINs a device waits a minute,
+   *  then 2, 4… up to an hour; other devices aren't affected. */
+  login(pin: unknown, res: ServerResponse, ip = ''): { ok: boolean; error?: string } {
     if (!this.pin) return { ok: true };
     const now = Date.now();
-    this.misses = this.misses.filter((t) => now - t < 60_000);
-    if (this.misses.length >= 5) return { ok: false, error: 'Too many tries. Wait a minute.' };
+    const f = this.fails.get(ip) ?? { n: 0, locks: 0, until: 0 };
+    if (f.until > now) return { ok: false, error: `Too many tries. Wait ${Math.ceil((f.until - now) / 60_000)} min.` };
     const a = Buffer.from(String(pin ?? '')), b = Buffer.from(this.pin);
-    if (a.length !== b.length || !timingSafeEqual(a, b)) { this.misses.push(now); return { ok: false, error: 'Wrong PIN.' }; }
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      f.n++;
+      if (f.n >= MAX_TRIES) { f.until = now + Math.min(3_600_000, LOCK_MS * 2 ** f.locks); f.locks++; f.n = 0; }
+      this.fails.set(ip, f);
+      return { ok: false, error: 'Wrong PIN.' };
+    }
+    this.fails.delete(ip);
     const token = randomBytes(24).toString('hex');
-    this.sessions.add(token);
-    res.setHeader('set-cookie', `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`);
+    for (const [t, exp] of this.sessions) if (exp <= now) this.sessions.delete(t);
+    this.sessions.set(token, now + SESSION_DAYS * 86_400_000);
+    res.setHeader('set-cookie', `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_DAYS * 86_400}`);
     return { ok: true };
   }
 

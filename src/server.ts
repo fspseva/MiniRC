@@ -125,7 +125,7 @@ http.route('GET /api/results', async (_req, res) => {
 // Operator menu, widgets and layouts (server/operator.ts)
 await setupOperator(ctx, PUBLIC, access);
 // operator PIN: log in / out (public: it's how a screen becomes an operator)
-http.route('POST /api/login', async (req, res) => { const r = access.login((await readJson(req)).pin, res); json(res, r.ok ? 200 : 401, r); }, 'public');
+http.route('POST /api/login', async (req, res) => { const r = access.login((await readJson(req)).pin, res, req.socket.remoteAddress ?? ''); json(res, r.ok ? 200 : 401, r); }, 'public');
 http.route('POST /api/logout', (req, res) => { access.logout(req, res); json(res, 200, { ok: true }); }, 'public');
 http.page('/', '/index.html', 'public');
 http.page('/screen', '/screen.html', 'public');

@@ -55,9 +55,12 @@ test('join: checks name, WhatsApp, email and consent; same phone keeps its place
   await assert.rejects(run('kiosk.join', { ...JOIN, consent: 'yes' }), /agree/);
   assert.deepEqual(await run('kiosk.join', JOIN), [{ type: 'kiosk.joined', name: 'Ana Souza', position: 1 }]);
   assert.deepEqual(await run('kiosk.join', { ...JOIN, name: 'Bruno', whatsapp: '11 91234 5678', email: 'B@x.com' }), [{ type: 'kiosk.joined', name: 'Bruno', position: 2 }]);
-  assert.deepEqual(await run('kiosk.join', { ...JOIN, name: 'Ana S.' }), [{ type: 'kiosk.joined', name: 'Ana S.', position: 1 }]);
+  // the same number again keeps the place and changes nothing (a public screen can't edit someone's details)
+  assert.deepEqual(await run('kiosk.join', { ...JOIN, name: 'Someone else', email: 'x@y.com' }), [{ type: 'kiosk.joined', name: 'Someone else', position: 1 }]);
   const ps = await people();
   assert.equal(ps.length, 2);
+  assert.equal(ps[0].name, 'Ana Souza');
+  assert.equal(ps[0].email, null);
   assert.equal(ps[0].whatsapp, '+5511987654321');
   assert.equal(ps[1].email, 'b@x.com');
   assert.match(ps[0].consent.text, /deleted after 30 days/);

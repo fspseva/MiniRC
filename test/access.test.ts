@@ -35,10 +35,11 @@ test('PIN: this computer is an operator; other devices are public until they typ
   assert.equal(a.levelOf(req({ cookie })), 'public');
 });
 
-test('PIN: too many wrong tries wait a minute; a bad PIN in the config is ignored', () => {
+test('PIN: a device with too many wrong tries waits (other devices don\'t); a bad PIN in the config is ignored', () => {
   const a = new Access('2468');
-  for (let i = 0; i < 5; i++) a.login('0000', fakeRes());
-  assert.match(a.login('2468', fakeRes()).error!, /Too many/);
+  for (let i = 0; i < 5; i++) a.login('0000', fakeRes(), '10.0.0.9');
+  assert.match(a.login('2468', fakeRes(), '10.0.0.9').error!, /Too many tries\. Wait 1 min/);
+  assert.deepEqual(a.login('2468', fakeRes(), '10.0.0.7'), { ok: true });   // another device logs in fine
   assert.equal(new Access('12').protected, false);
   assert.equal(new Access(1234).protected, false);
 });
