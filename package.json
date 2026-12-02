@@ -1,6 +1,6 @@
 {
   "name": "minirc",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "MiniRC — free lap timing and big-screen race display for RC clubs",
