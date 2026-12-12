@@ -36,7 +36,7 @@ export function createCanvas({ root, bar, ctx, widgets, presets, start, mountPan
 
   // ---------- storage ----------
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(boxes.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })))); } catch {} };
-  const usable = (list) => clean(list).filter((b) => known.has(b.id));   // drops widgets of extensions that are off
+  const usable = (list) => compact(clean(list).filter((b) => known.has(b.id)));   // drops widgets of extensions that are off, and closes their gaps
   async function preset(id) {
     const mine = saved.find((l) => l.id === id);
     if (mine) return usable(mine.widgets);

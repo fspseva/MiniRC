@@ -8,6 +8,10 @@ data/
 # your own setup (copy minirc.config.example.json)
 minirc.config.json
 
+# driver lists hold real people
+*.csv
+!test/fixtures/*.csv
+
 # private material, not for the public repo
 promo/kyosho/
 

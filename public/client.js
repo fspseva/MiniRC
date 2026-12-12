@@ -73,8 +73,10 @@ export function livery(color, color2) {
   return ok(color2) ? `linear-gradient(180deg, ${color} 0 50%, ${color2} 50% 100%)` : color;
 }
 
-/** First names + last initial: "Mary Ann Smith" → "MARY ANN S." fits the big screen better. */
+/** First names + last initial: "Mary Ann Smith" → "MARY ANN S." fits the big screen better.
+ *  A roster name already reads "Mary S. (Nickname)" and is left alone. */
 export function displayName(name) {
+  if (/\([^)]*\)( \d+)?$/.test(String(name ?? '').trim())) return String(name).trim();
   const parts = String(name ?? '').trim().split(/\s+/);
   if (parts.length <= 2) return parts.join(' ');
   return `${parts.slice(0, -1).join(' ')} ${parts.at(-1)[0]}.`;

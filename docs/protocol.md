@@ -55,6 +55,7 @@ Public messages: `access`, `state`, `lap`, `inferred`, `tracks`, `settings`, `re
 | `tracks` | on connect and after any track change | `tracks`: `{ activeId, tracks: [{ id, name, minLapMs, layout? }] }` (`layout`: see `public/layout/track-layout.js`) |
 | `settings` | on connect and after club settings change | `settings`: `{ clubName, tagline, accent, logo, render }` (`logo`: URL or null; `render`: 3D look from the Track Lab or null) |
 | `results` | a heat was stored | none; fetch `GET /api/results` |
+| `drivers` | operators: on connect, after any roster change and when the heat on the grid changes | `drivers`: `[{ reg, label, firstName, lastName, nickname, color, color2, country, active, classes: [{ name, turns, races, lastRacedAt }] }]`, `current`: `[{ reg, className }]` of the heat on the grid or racing, `importedAt` |
 | `log` | a server log line | `message` |
 | `error` | a command was rejected | `message` (for the user) |
 
@@ -105,6 +106,17 @@ A rejected command answers that client with `error`. Accepted commands answer wi
 | `nextHeat` | `next`: `{ heatName, entries: [{ carId, driver }] }` | heat being prepared (shown small on the Big screen); empty entries = none |
 | `screen` | `screen`: null, `"espera"` or `"live"` | force what the Big screen shows |
 
+**Drivers** (operator only)
+
+An entry of `configure` may carry `driverId` (a roster `reg`) and `className`, so the race counts for that
+driver. `state` never includes them. The same `driverId` twice in a heat is refused.
+
+| type | fields |
+|---|---|
+| `drivers.setActive` | `reg`, `active` (false = sitting out) |
+| `drivers.remove` | `reg` |
+| `drivers.clear` | none (new event) |
+
 **Cars and transponders** (not allowed while a heat is live, except `editCar`)
 | type | fields |
 |---|---|
@@ -140,6 +152,7 @@ The server answers both, and greets operators on connect, with `dashboards` `{ l
 | `GET /api/settings` | the `settings` object above |
 | `POST /api/settings` | body: any of `clubName`, `tagline`, `accent`, `render` (null = defaults), `logo` (data URL of a PNG/JPG/WebP/SVG, or null to remove). Answer `{ ok, settings }` or `400 { ok: false, error }` |
 | `GET /api/logo` | the logo image, or 404 |
+| `POST /api/drivers/import` | `{ csv }` (the file's text, up to 2 MB; LiveTime column names, `RegistrationNumber` required) → `{ ok, added, updated, unchanged, total, problems }`, or `400 { ok: false, error }` |
 | `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, rankBy, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap }] }` (`label`, `tag`: from the heat's format) |
 | `GET /api/operator` | public. `{ layout, layouts: [{ id, label }], modules, pin, urls }`: the default layout (`"layout"` in `minirc.config.json`), the layouts to pick from, the Operator modules (`[{ id, label, hint?, page?, widgets?: [{ id, label }] }]`, see `src/server/operator.ts`), whether an operator PIN is on, and this computer's addresses on the network |
 | `POST /api/login` | public. `{ pin }` → `{ ok }` and a session cookie, or `401 { ok: false, error }` (5 wrong PINs a minute → wait) |
@@ -181,7 +194,7 @@ being an ISO time.
 
 | type | fields |
 |---|---|
-| `heat.started` | `config` (RaceConfig), sent at the green light |
+| `heat.started` | `config` (RaceConfig; entries of imported drivers carry `driverId`, their RegistrationNumber), sent at the green light |
 | `lap` | `lap` (as in the `lap` message) |
 | `heat.finished` | `snapshot` (the final Snapshot) |
 | `<extension>.<name>` | whatever the extension sends |

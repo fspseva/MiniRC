@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Car, Passing } from '../types.ts';
 import type { ServerContext } from './context.ts';
+import { publicSnapshot } from './public-state.ts';
 
 export const PALETTE = ['#E5484D', '#2F6FDF', '#E8B923', '#3FB27F', '#A855F7', '#F97316', '#14B8A6', '#EC4899', '#F2EEE6', '#84CC16'];
 export const HEX = /^#[0-9a-f]{6}$/i;
@@ -21,7 +22,7 @@ export function setupCars(ctx: ServerContext) {
   let registering: { carId: string; since: number } | null = null;
   let lastTag: { tag: string; carId: string | null; t: number } | null = null;
 
-  const pushState = () => hub.broadcast({ type: 'state', state: engine.snapshot() }, 'public');
+  const pushState = () => hub.broadcast({ type: 'state', state: publicSnapshot(engine) }, 'public');
   const saveCars = () => storage.writeDoc('cars', JSON.stringify(cars, null, 2) + '\n');
   const carsChanged = () => saveCars().then(pushState).catch((e) => log(`could not save cars: ${(e as Error).message}`));
   const notLive = (what: string) => { if (ctx.isLive()) throw new Error(`Can't ${what} during a race.`); };

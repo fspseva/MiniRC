@@ -32,6 +32,7 @@ podium and a result image for every driver.
 - **A result image per driver** (1080×1920, ready for Stories), to download or copy.
 - **An Operator you arrange yourself:** a side menu of modules, and a dashboard canvas where you place and
   size the widgets you need.
+- **Driver import:** load a CSV of enrolled drivers (LiveTime column names); MiniRC proposes the heats.
 - **Kiosk:** people sign up for a race themselves on an iPad, and the Heat planner turns the queue into heats.
 - **Track builder:** draw your track from modular tiles, see it in 2D, isometric or 3D, and print an
   assembly sheet with every piece lettered.
@@ -97,6 +98,7 @@ Adding another lap counter is one file: see [CONTRIBUTING.md](CONTRIBUTING.md#ad
 |---|---|
 | **Race** | the dashboard |
 | **Cars & transponders** | add cars, names, one or two colours, register each transponder |
+| **Drivers** | import enrolled drivers from a CSV, the roster for this event |
 | **Tracks** | your tracks, which one is active, minimum lap, ✎ track builder, **Assembly ↗** sheet |
 | **Results** | today's heats and each driver's result image |
 | **Kiosk** | the sign-up queue and the kiosk's settings (when the kiosk is on) |
@@ -135,6 +137,25 @@ The **Big screen** widget switches what the big screen shows: **Automatic** foll
 **Club logo** or the **Standings**.
 
 ![Cars with one- and two-colour liveries](docs/images/cars.png)
+
+### Drivers: import who enrolled
+For events where people enrol somewhere else and you get a driver list.
+
+1. **Drivers → Import CSV…** The file uses LiveTime ScoringEngine column names. `RegistrationNumber` and
+   `FirstName` (or `NickName`) are needed; `LastName`, `ClassName`, `PrimaryColor`, `SecondaryColor` and
+   `Country` are used when present.
+2. The **Event heats** widget on the dashboard proposes the upcoming heats: one class per heat, fewest races
+   first, one driver per car that has a transponder. **Put in Next heat**, change anything you like, then
+   **Send to grid**.
+3. **During the event**, import again whenever more people enrol. New drivers join the current round,
+   existing ones are updated, nobody is removed and race counts are kept.
+4. **Sit out** or **✕** a driver who isn't coming. **New event** empties the roster.
+
+- On screens a driver shows as `First L. (Nickname)`.
+- The preferred colour only decides which car the plan hands out, when a free car is close to it. The car's
+  colour is what the screens show.
+- A race counts once it has gone green and finished. An aborted heat doesn't count.
+- A dashboard you arranged before doesn't gain the widget by itself: **✎ edit → Event heats**.
 
 ### Kiosk: people sign up themselves
 Turn it on with `"extensions": ["kiosk"]` (see [Configuration](#configuration)).
@@ -236,7 +257,11 @@ or a storage that does.
 - **Your data** (cars, tracks, settings, logo, saved layouts, results) is in the `data/` folder: the app's
   folder above for the desktop app, the project folder from source. Results are in `minirc.db` and as
   `results/*.json`.
-- **Kiosk sign-ups** are the only personal data:
+- **Imported drivers** (`data/drivers.json`): registration number, names, nickname, class, colour preference
+  and country. Email, phone, address, birthday and every other column are thrown away when the file is read,
+  and MiniRC never contacts anyone. Names appear on screens and in results; registration numbers are kept
+  with results (and sent to your own sink, if you add one) but never reach public screens.
+- **Kiosk sign-ups** are the only contact details kept:
   - only operator screens see them (never the kiosk, the big screen, results, logs or result images);
   - each one keeps the consent text the person agreed to;
   - they are deleted automatically after the number of days you set;
@@ -298,6 +323,7 @@ public/card.js         result image
 electron/              desktop app
 tools/                 serial capture, Track Lab
 docs/                  protocol, widget design system, design specs
+src/drivers/           driver CSV import and the event roster
 ```
 
 ## License

@@ -14,9 +14,10 @@ export function toast(msg) {
 export function confirmTwice(btn, msg) {
   if (btn.dataset.armed) return true;
   btn.dataset.armed = '1';
+  const label = btn.textContent;
   btn.textContent = 'Sure?';
   toast(msg);
-  setTimeout(() => { delete btn.dataset.armed; btn.textContent = '✕'; }, 3000);
+  setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 3000);
   return false;
 }
 

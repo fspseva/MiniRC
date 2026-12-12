@@ -1,5 +1,5 @@
 // Local database (SQLite built into Node). One file: data/minirc.db
-// Only finished heats and their results are stored — no personal data.
+// Only finished heats and their results are stored: driver names and, for imported drivers, their id.
 
 import { DatabaseSync } from 'node:sqlite';
 
@@ -26,6 +26,8 @@ export class Store {
     // two-colour cars (added later: older files get the column, empty for their heats)
     const cols = this.db.prepare('PRAGMA table_info(heat_results)').all() as { name: string }[];
     if (!cols.some((c) => c.name === 'car_color2')) this.db.exec('ALTER TABLE heat_results ADD COLUMN car_color2 TEXT');
+    // roster drivers' id in the origin system, to match results back to it (not part of /api/results)
+    if (!cols.some((c) => c.name === 'driver_id')) this.db.exec('ALTER TABLE heat_results ADD COLUMN driver_id TEXT');
   }
 
   /** Stores a finished heat and one result row per driver. */
@@ -33,10 +35,11 @@ export class Store {
     const cfg = snap.config;
     const h = this.db.prepare('INSERT INTO heats (day, name, kind, mode, finished_at, best_ms, snapshot) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(today(), cfg.heatName, cfg.kind, cfg.mode, new Date().toISOString(), snap.raceBest?.ms ?? null, JSON.stringify(snap));
-    const ins = this.db.prepare(`INSERT INTO heat_results (heat_id, driver, car_id, car_name, car_color, car_color2, pos, laps, best_ms, total_ms, gap)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const ins = this.db.prepare(`INSERT INTO heat_results (heat_id, driver, car_id, car_name, car_color, car_color2, pos, laps, best_ms, total_ms, gap, driver_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     for (const s of snap.standings) {
-      ins.run(h.lastInsertRowid, s.driver, s.carId, s.carName, s.color, s.color2 ?? null, s.pos, s.laps, s.bestLapMs ?? null, s.totalMs ?? null, JSON.stringify(s.gap));
+      ins.run(h.lastInsertRowid, s.driver, s.carId, s.carName, s.color, s.color2 ?? null, s.pos, s.laps, s.bestLapMs ?? null, s.totalMs ?? null, JSON.stringify(s.gap),
+        cfg.entries?.find((e: { carId: string }) => e.carId === s.carId)?.driverId ?? null);
     }
     return Number(h.lastInsertRowid);
   }

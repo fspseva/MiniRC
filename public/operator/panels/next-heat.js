@@ -24,6 +24,7 @@ const HTML = `
   <div id="f-order" style="margin-bottom:14px"><label>Order by</label><div class="seg" id="order"></div></div>
 
   <h2 style="margin-top:20px">Drivers and cars</h2>
+  <datalist id="roster"></datalist>
   <div id="entries"></div>
 
   <div class="btns">
@@ -100,19 +101,34 @@ export default {
       $('entries').innerHTML = cars.length ? cars.map((c) => `
         <div class="entry" data-car="${esc(c.id)}">
           <input type="checkbox" checked>
-          <input class="driver" placeholder="Driver name" autocomplete="off">
+          <input class="driver" placeholder="Driver name" autocomplete="off" list="roster">
           <div class="car ${c.tag ? '' : 'notag'}" title="${c.tag ? esc(c.name) : 'this car has no transponder yet'}"><span class="sw" style="background:${esc(livery(c.color, c.color2))}"></span>${c.tag ? '' : BANG}<span class="lbl">${esc(carLabel(c))}</span></div>
         </div>`).join('') : '<div class="empty">Add cars below first.</div>';
       load(typed.length ? typed : null);
     }
+    // A row carries a roster driver's id only if the plan put them there, or their roster name was typed.
+    let roster = [];
+    function setRow(r, name, reg, cls) {
+      r.querySelector('.driver').value = name ?? '';
+      r.dataset.reg = reg ?? '';
+      r.dataset.cls = cls ?? '';
+    }
+    $('entries').addEventListener('input', (e) => {
+      if (!e.target.matches('.driver')) return;
+      const typed = e.target.value.trim().toLowerCase();
+      const d = roster.find((x) => x.label.toLowerCase() === typed);
+      const r = e.target.closest('.entry');
+      r.dataset.reg = d?.reg ?? '';
+      r.dataset.cls = '';
+    });
     $('entries').addEventListener('input', save);
     $('entries').addEventListener('change', save);
 
     const rows = () => [...el.querySelectorAll('.entry')];
-    const readRows = () => rows().map((r) => ({ car: r.dataset.car, on: r.querySelector('input[type=checkbox]').checked, driver: r.querySelector('.driver').value }));
+    const readRows = () => rows().map((r) => ({ car: r.dataset.car, on: r.querySelector('input[type=checkbox]').checked, driver: r.querySelector('.driver').value, reg: r.dataset.reg, cls: r.dataset.cls }));
     const chosen = () => rows()
       .filter((r) => r.querySelector('input[type=checkbox]').checked)
-      .map((r) => ({ carId: r.dataset.car, driver: r.querySelector('.driver').value.trim() }))
+      .map((r) => ({ carId: r.dataset.car, driver: r.querySelector('.driver').value.trim(), driverId: r.dataset.reg || undefined, className: r.dataset.cls || undefined }))
       .filter((e) => e.driver);                 // a car without a driver sits this heat out
 
     function readForm() {
@@ -148,7 +164,7 @@ export default {
       for (const e of rowsIn ?? d?.entries ?? []) {
         const r = el.querySelector(`.entry[data-car="${CSS.escape(e.car)}"]`); if (!r) continue;
         r.querySelector('input[type=checkbox]').checked = e.on;
-        r.querySelector('.driver').value = e.driver ?? '';
+        setRow(r, e.driver, e.reg, e.cls);
       }
     }
     ['heatName', 'minutes', 'laps'].forEach((id) => $(id).addEventListener('input', save));
@@ -161,7 +177,7 @@ export default {
     $('b-fill').onclick = () => {
       rows().forEach((r, i) => {
         r.querySelector('input[type=checkbox]').checked = true;
-        r.querySelector('.driver').value = TEST_NAMES[i] ?? `Driver ${i + 1}`;
+        setRow(r, TEST_NAMES[i] ?? `Driver ${i + 1}`);
       });
       save();
     };
@@ -174,7 +190,7 @@ export default {
     };
     $('b-reset').onclick = () => {
       // Only the setup: clears drivers and bumps the number. The current heat keeps going.
-      el.querySelectorAll('.entry .driver').forEach((d) => { d.value = ''; });
+      rows().forEach((r) => setRow(r, ''));
       const cur = ctx.state?.config?.heatName ?? $('heatName').value;
       const m = cur.match(/^(.*?)(\d+)$/);
       if (m) $('heatName').value = `${m[1]}${Number(m[2]) + 1}`;
@@ -200,17 +216,22 @@ export default {
       $('b-grid').disabled = isLive(s);
       $('b-grid').title = isLive(s) ? 'wait for the current heat to finish' : '';
     });
-    // another panel (e.g. the kiosk's Heat planner) fills the drivers: cars with a transponder first
-    ctx.on('next-heat.fill', ({ drivers }) => {
+    // another panel fills the drivers: Event heats says which car each one gets ({ entries });
+    // the kiosk's Heat planner only gives names ({ drivers }): cars with a transponder first
+    ctx.on('next-heat.fill', ({ drivers, entries }) => {
       const tagged = new Set((ctx.state?.cars ?? []).filter((c) => c.tag).map((c) => c.id));
       const order = [...rows()].sort((a, b) => Number(tagged.has(b.dataset.car)) - Number(tagged.has(a.dataset.car)));
       order.forEach((r, i) => {
-        const name = drivers[i] ?? '';
-        r.querySelector('input[type=checkbox]').checked = !!name;
-        r.querySelector('.driver').value = name;
+        const e = entries ? entries.find((x) => x.carId === r.dataset.car) : drivers[i] ? { driver: drivers[i] } : null;
+        r.querySelector('input[type=checkbox]').checked = !!e;
+        setRow(r, e?.driver, e?.driverId, e?.className);
       });
-      $('err').textContent = drivers.length > order.length ? `Only ${order.length} cars: ${drivers.length - order.length} driver(s) left out.` : '';
+      $('err').textContent = drivers && drivers.length > order.length ? `Only ${order.length} cars: ${drivers.length - order.length} driver(s) left out.` : '';
       save();
+    });
+    ctx.on('drivers', (m) => {
+      roster = m.drivers;
+      $('roster').innerHTML = roster.filter((d) => d.active).map((d) => `<option value="${esc(d.label)}"></option>`).join('');
     });
     ctx.on('send', () => { $('err').textContent = ''; });
     ctx.on('error', (m) => { pendingAdvance = null; $('err').textContent = m; });

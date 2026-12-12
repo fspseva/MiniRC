@@ -35,6 +35,7 @@ import { loadCars, setupCars } from './server/cars.ts';
 import { setupRace } from './server/race.ts';
 import { setupTracks } from './server/tracks.ts';
 import { setupSettings } from './server/settings.ts';
+import { setupDrivers } from './server/drivers.ts';
 import { setupDiag, openSource } from './server/diag.ts';
 import { setupExtensions } from './server/extensions.ts';
 import { setupOperator } from './server/operator.ts';
@@ -128,6 +129,7 @@ hub.onConnect((send) => send({
   type: 'hello', protocol: PROTOCOL, source: source.name, registering: fleet.registering(), lastTag: fleet.lastTag(), maxCars: ctx.maxCars,
   formats: Object.values(formats).map((f) => ({ id: f.id, label: f.label, modes: f.modes, orders: f.orders })),
 }), 'public');
+await setupDrivers(ctx);
 http.route('GET /api/results', async (_req, res) => {
   // label and tag come from the heat's format (an unknown one, e.g. from a removed plugin, shows its id)
   const heats = (await storage.heatsOfDay()).map((h) => ({ ...h, label: FORMATS[h.kind]?.label ?? h.kind, tag: FORMATS[h.kind]?.tag ?? h.kind }));

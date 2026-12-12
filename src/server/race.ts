@@ -1,12 +1,28 @@
 // Race control: heat commands, engine events → screens and app events, storing finished heats.
 
 import { defaultConfig } from '../engine.ts';
-import type { LapEvent, RaceConfig } from '../types.ts';
+import type { Entry, LapEvent, RaceConfig } from '../types.ts';
 import type { ServerContext } from './context.ts';
+import { publicSnapshot } from './public-state.ts';
+
+/** The heat's entries from a client: only the known fields, as short strings. */
+export function cleanEntries(input: unknown): Entry[] {
+  const ids = new Set<string>();
+  return (Array.isArray(input) ? input : []).map((e: any) => {
+    const entry: Entry = { carId: String(e?.carId), driver: String(e?.driver ?? '').trim().slice(0, 60) };
+    if (typeof e?.driverId === 'string' && e.driverId) {
+      entry.driverId = e.driverId.slice(0, 64);
+      if (ids.has(entry.driverId)) throw new Error(`${entry.driver} is on two cars.`);
+      ids.add(entry.driverId);
+      if (typeof e.className === 'string') entry.className = e.className.slice(0, 40);
+    }
+    return entry;
+  });
+}
 
 export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; hasTrack: () => boolean }) {
   const { engine, hub, storage, source, events, cars, log } = ctx;
-  const pushState = () => hub.broadcast({ type: 'state', state: engine.snapshot() }, 'public');
+  const pushState = () => hub.broadcast({ type: 'state', state: publicSnapshot(engine) }, 'public');
 
   // ---------- engine → screens, events, source ----------
   engine.on('change', pushState);
@@ -46,6 +62,7 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; ha
     if (!opts.hasTrack()) throw new Error('Add a track first (menu → Tracks): a race needs an active track.');
     // the minimum lap always comes from the active track (Track settings), never from the client
     const cfg: RaceConfig = { ...defaultConfig(), ...msg.config, minLapMs: opts.minLapMs() };
+    cfg.entries = cleanEntries(cfg.entries);
     engine.configure(cfg);
   });
   hub.command('start', () => {
@@ -73,5 +90,5 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; ha
     pushState();
   });
 
-  hub.onConnect((send) => send({ type: 'state', state: engine.snapshot() }), 'public');
+  hub.onConnect((send) => send({ type: 'state', state: publicSnapshot(engine) }), 'public');
 }

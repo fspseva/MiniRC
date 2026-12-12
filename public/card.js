@@ -229,7 +229,9 @@ export async function renderCard(r, h, club = {}, opts = {}) {
         const ps = full.split(/\s+/);
         const maxNW = cols.laps - 90 - cols.name;
         let nm = full;
-        if (fit(ctx, full, 800, 56 * sc, maxNW, 'condensed') < 56 * sc * 0.85 && ps.length > 2) nm = `${ps[0]} ${ps.at(-1)}`;
+        // "FIRST L. (NICK)" drops the nickname instead
+        const short = full.includes('(') ? full.replace(/\s*\([^)]*\)/, '') : `${ps[0]} ${ps.at(-1)}`;
+        if (fit(ctx, full, 800, 56 * sc, maxNW, 'condensed') < 56 * sc * 0.85 && ps.length > 2) nm = short;
         fit(ctx, nm, 800, 56 * sc, maxNW, 'condensed');
         ctx.fillStyle = me ? C.areia : C.papel; ctx.fillText(nm, cols.name, base);
         font(ctx, 700, 48 * sc, 'condensed'); ctx.textAlign = 'right';

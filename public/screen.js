@@ -42,6 +42,7 @@ const flagPal = () => undefined;
 
 // ---------- connection ----------
 const api = connect({
+  as: 'public',   // a screen people can see never needs operator messages (the roster, contacts)
   onState: (s) => { state = s; render(); },
   onLap: (lap) => onLap(lap),
   onSettings: (s) => applySettings(s),

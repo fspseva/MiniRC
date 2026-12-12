@@ -49,6 +49,10 @@ export interface Car {
 export interface Entry {
   carId: string;
   driver: string;
+  /** For a driver from the roster: their id in the origin system (RegistrationNumber). Not sent to screens. */
+  driverId?: string;
+  /** The roster class this heat counts for. */
+  className?: string;
 }
 
 export type RaceMode = 'time' | 'laps';

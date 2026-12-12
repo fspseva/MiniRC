@@ -21,12 +21,15 @@ export function json(res: ServerResponse, status: number, data: unknown) {
 }
 
 export async function readJson(req: IncomingMessage, limit = 20_000) {
-  let body = '';
+  const chunks: Buffer[] = [];
+  let size = 0;
   for await (const chunk of req) {
-    body += chunk;
-    if (body.length > limit) throw new Error('request too large');
+    chunks.push(chunk as Buffer);
+    size += (chunk as Buffer).length;
+    if (size > limit) throw new Error('request too large');
   }
-  return JSON.parse(body || '{}');
+  // decoded once, so a multi-byte letter split across two chunks stays whole
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
 // ---------- only this app's own pages may use it ----------
