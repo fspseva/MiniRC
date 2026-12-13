@@ -140,7 +140,7 @@ The server answers both, and greets operators on connect, with `dashboards` `{ l
 | `GET /api/settings` | the `settings` object above |
 | `POST /api/settings` | body: any of `clubName`, `tagline`, `accent`, `render` (null = defaults), `logo` (data URL of a PNG/JPG/WebP/SVG, or null to remove). Answer `{ ok, settings }` or `400 { ok: false, error }` |
 | `GET /api/logo` | the logo image, or 404 |
-| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap }] }` (`label`, `tag`: from the heat's format) |
+| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, rankBy, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap }] }` (`label`, `tag`: from the heat's format) |
 | `GET /api/operator` | public. `{ layout, layouts: [{ id, label }], modules, pin, urls }`: the default layout (`"layout"` in `minirc.config.json`), the layouts to pick from, the Operator modules (`[{ id, label, hint?, page?, widgets?: [{ id, label }] }]`, see `src/server/operator.ts`), whether an operator PIN is on, and this computer's addresses on the network |
 | `POST /api/login` | public. `{ pin }` → `{ ok }` and a session cookie, or `401 { ok: false, error }` (5 wrong PINs a minute → wait) |
 | `POST /api/logout` | public. Forgets this browser's session |

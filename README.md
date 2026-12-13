@@ -129,7 +129,7 @@ The dashboard is a canvas of **widgets**:
 4. **Start** runs the 3-2-1 countdown. **Chequered flag** ends a heat early; **Abort** cancels it.
    ± fixes a lap; inferred laps can be undone.
 5. At the end the big screen shows the podium. Under **Today's results**, **Image** downloads each driver's
-   result image and the copy button puts it on the clipboard.
+   result image (headlined by laps or fastest lap, following the heat's order) and the copy button puts it on the clipboard.
 
 The **Big screen** widget switches what the big screen shows: **Automatic** follows the race, or force the
 **Club logo** or the **Standings**.
