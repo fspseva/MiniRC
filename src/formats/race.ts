@@ -1,45 +1,36 @@
 // Race: most laps wins (time mode) or first to N laps (laps mode). Ties go to whoever got there first.
+// A heat can be ordered by fastest lap instead (RaceConfig.rankBy).
 
 import type { HeatFormat } from './index.ts';
 import { minutes } from './index.ts';
+import { byBestLap, byLaps, bestLapGap, lapsGap } from './order.ts';
 
 export const race: HeatFormat = {
   id: 'race',
   label: 'Race',
   tag: '',
   modes: ['time', 'laps'],
+  orders: ['laps', 'bestLap'],
 
-  rank(runs) {
-    return [...runs].sort((a, b) => {
-      if (a.laps !== b.laps) return b.laps - a.laps;
-      if (a.laps === 0) {
-        // nobody completed a lap: first to open, then grid order
-        const oa = a.crossings[0], ob = b.crossings[0];
-        if (oa !== undefined && ob !== undefined) return oa - ob;
-        if (oa !== undefined) return -1;
-        if (ob !== undefined) return 1;
-        return a.order - b.order;
-      }
-      return a.crossings.at(-1)! - b.crossings.at(-1)!;
-    });
+  rank(runs, rankBy) {
+    return [...runs].sort(rankBy === 'bestLap' ? byBestLap : byLaps);
   },
 
-  gap(run, leader) {
-    if (run.laps === 0) return { kind: 'none' };
-    if (leader.laps > run.laps) return { kind: 'laps', laps: leader.laps - run.laps };
-    return { kind: 'time', ms: run.crossings[run.laps] - leader.crossings[run.laps] };
+  gap(run, leader, rankBy) {
+    return rankBy === 'bestLap' ? bestLapGap(run, leader) : lapsGap(run, leader);
   },
 
   display(cfg) {
     const time = cfg.mode === 'time';
+    const best = cfg.rankBy === 'bestLap';
     return {
       title: time ? `${minutes(cfg)} min race` : `${cfg.laps} lap race`,
       gridTitle: 'On the grid',
       goal: time ? `${minutes(cfg)} MIN` : `${cfg.laps} LAPS`,
-      goalNote: time ? 'most laps wins' : 'first to finish',
+      goalNote: best ? 'best lap wins' : time ? 'most laps wins' : 'first to finish',
       clock: time ? 'countdown' : 'laps',
       showLaps: true,
-      highlightRaceBest: true,
+      highlightRaceBest: !best,
     };
   },
 };

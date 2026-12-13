@@ -21,6 +21,8 @@ const HTML = `
     <div id="f-laps" hidden><label>Laps</label><input id="laps" type="number" min="1" max="500" value="20"></div>
   </div>
 
+  <div id="f-order" style="margin-bottom:14px"><label>Order by</label><div class="seg" id="order"></div></div>
+
   <h2 style="margin-top:20px">Drivers and cars</h2>
   <div id="entries"></div>
 
@@ -31,6 +33,7 @@ const HTML = `
   <div id="err"></div>`;
 
 const KEY = 'minirc.operator';
+const ORDER_LABELS = { laps: 'Number of laps', bestLap: 'Fastest lap' };
 const TEST_NAMES = ['Alex Morgan', 'Sam Carter', 'Jamie Lee', 'Chris Novak', 'Taylor Reed', 'Jordan Blake', 'Casey Ford', 'Riley Shaw', 'Drew Park', 'Robin Hale'];
 
 export default {
@@ -38,7 +41,8 @@ export default {
   mount(el, ctx) {
     el.innerHTML = HTML;
     const $ = (id) => el.querySelector(`#${id}`);
-    const form = { kind: 'race', mode: 'time' };
+    // picked: per format, an order chosen here instead of the club's default ({ value, over: that default })
+    const form = { kind: 'race', mode: 'time', picked: {} };
     let formats = [{ id: 'race', label: 'Race', modes: ['time', 'laps'] }];
     let carsKey = '';
     let pendingAdvance = null;
@@ -47,7 +51,14 @@ export default {
     /** The mode actually used: the chosen one if the format supports it, otherwise its first. */
     const mode = () => (fmt().modes.includes(form.mode) ? form.mode : fmt().modes[0]);
 
-    // ---------- type (race format) and mode ----------
+    /** The order for this heat. A choice made here lapses when the club changes its default. */
+    const rankBy = () => {
+      const orders = fmt().orders ?? [];
+      const p = form.picked[fmt().id];
+      return p && p.over === orders[0] && orders.includes(p.value) ? p.value : orders[0];
+    };
+
+    // ---------- type (race format), mode and order ----------
     function renderKinds() {
       $('kind').innerHTML = formats.map((f) => `<button data-v="${esc(f.id)}" class="${f.id === form.kind ? 'on' : ''}">${esc(f.label)}</button>`).join('');
     }
@@ -59,6 +70,18 @@ export default {
         syncMode(); save();
       });
     }
+    function renderOrder() {
+      const orders = fmt().orders ?? [];
+      $('f-order').hidden = orders.length < 2;
+      $('order').innerHTML = orders.map((o) => `<button data-v="${esc(o)}" class="${o === rankBy() ? 'on' : ''}">${esc(ORDER_LABELS[o] ?? o)}</button>`).join('');
+    }
+    $('order').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const over = fmt().orders[0];
+      if (b.dataset.v === over) delete form.picked[fmt().id];
+      else form.picked[fmt().id] = { value: b.dataset.v, over };
+      renderOrder(); save();
+    });
     seg('kind', 'kind');
     seg('mode', 'mode');
     function syncMode() {
@@ -66,6 +89,7 @@ export default {
       const laps = mode() === 'laps';
       $('f-min').hidden = laps;
       $('f-laps').hidden = !laps;
+      renderOrder();
     }
     const setSeg = (id, v) => $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === v));
 
@@ -98,6 +122,7 @@ export default {
         heatName: $('heatName').value.trim() || 'Heat',
         kind: fmt().id,
         mode: mode(),
+        rankBy: rankBy(),
         durationMs: Math.max(1, Number($('minutes').value) || 5) * 60_000,
         laps: Math.max(1, Number($('laps').value) || 20),
         entries,
@@ -115,7 +140,7 @@ export default {
       let d = null;
       try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
       if (d) {
-        form.kind = d.kind ?? 'race'; form.mode = d.mode ?? 'time';
+        form.kind = d.kind ?? 'race'; form.mode = d.mode ?? 'time'; form.picked = d.picked ?? {};
         setSeg('kind', form.kind); setSeg('mode', form.mode); syncMode();
         $('heatName').value = d.heatName ?? 'Heat 1';
         $('minutes').value = d.minutes ?? 5; $('laps').value = d.laps ?? 20;

@@ -53,11 +53,16 @@ export interface Entry {
 
 export type RaceMode = 'time' | 'laps';
 
+/** What decides the order of a heat: number of laps, or the fastest single lap. */
+export type RankBy = 'laps' | 'bestLap';
+
 export interface RaceConfig {
   heatName: string;          // "Heat 3"
   /** Race format id (src/formats): 'race', 'qualify', … */
   kind: string;
   mode: RaceMode;
+  /** Order of the cars, for formats that offer a choice; left out = the format's (or club's) default. */
+  rankBy?: RankBy;
   durationMs: number;        // time mode
   laps: number;              // laps mode
   entries: Entry[];

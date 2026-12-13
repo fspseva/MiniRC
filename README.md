@@ -22,7 +22,8 @@ podium and a result image for every driver.
 
 ## What it does
 
-- **Race** (most laps in N minutes, or first to N laps) and **Qualify** (best lap).
+- **Race** (most laps in N minutes, or first to N laps) and **Qualify** (best lap). Each heat can be ordered
+  by number of laps or by fastest lap, with your club's default in the config file.
 - **Up to 10 cars**, each with its own transponder, name and colours. Two-colour liveries are supported.
 - **Reliable counting:** a minimum-lap filter against double reads, recovery of laps lost when two cars
   cross together, and manual ±1 lap fixes.
@@ -123,7 +124,7 @@ The dashboard is a canvas of **widgets**:
    loop. A car with a red **!** has no transponder and won't count laps.
 2. **Tracks:** add your track and set its minimum lap, just under the fastest possible lap. There is always
    one active track.
-3. **Next heat:** name, Race or Qualify, time or laps, and a driver for each car (or **Put in Next heat**
+3. **Next heat:** name, Race or Qualify, time or laps, **Order by** (number of laps or fastest lap), and a driver for each car (or **Put in Next heat**
    from the Heat planner). **Send to grid →** shows the grid on the big screen.
 4. **Start** runs the 3-2-1 countdown. **Chequered flag** ends a heat early; **Abort** cancels it.
    ± fixes a lap; inferred laps can be undone.
@@ -184,6 +185,7 @@ Restart the app after changing it.
   "source": "sim",
   "httpPort": 1228,
   "formats": ["race", "qualify"],
+  "rankBy": { "qualify": "laps" },
   "layout": "desktop",
   "storage": "local",
   "sinks": [],
@@ -197,6 +199,7 @@ Restart the app after changing it.
 | `source` | `"sim"` | Timing hardware: `sim`, `easylap` or `serial` (Kyosho). The desktop app's launcher sets it for you |
 | `httpPort` | `1228` | Port of the Operator, big screen and kiosk |
 | `formats` | all | Race formats offered in Next heat |
+| `rankBy` | race: `laps`, qualify: `bestLap` | Your club's default **Order by** for each format: `laps` (number of laps) or `bestLap` (fastest lap). Each heat can still change it |
 | `layout` | `"desktop"` | Dashboard a device starts with when it has none of its own |
 | `storage` | `"local"` | Where data is kept (see [Building on it](#building-on-it)) |
 | `sinks` | `[]` | Send live race events elsewhere: `"log"` writes them to `captures/`; `remote` sends them to your server (below) |
@@ -250,7 +253,8 @@ or a storage that does.
 - Reads faster than the track's minimum lap are ignored (double-read filter).
 - **Time:** at zero, each car completes the lap it's on; 20 s grace period.
 - **Laps:** the first car to complete N laps ends the race; the others finish their lap.
-- **Qualify:** ranked by best lap.
+- **Order:** by number of laps (ties go to whoever got there first) or by fastest lap (cars without one
+  go last, in grid order). It is set per heat. By default Race uses laps and Qualify uses the fastest lap.
 - Laps missed because two cars crossed together are inferred from the car's pace (±20%), marked in the
   Operator with **undo**, and never count as a best lap. Neither do manual ±1 laps.
 
