@@ -1,38 +1,34 @@
-// Qualify: best lap wins, within a time limit. Cars without a lap rank last, in grid order.
+// Qualify, within a time limit: best lap wins, or most laps (RaceConfig.rankBy).
 
 import type { HeatFormat } from './index.ts';
 import { minutes } from './index.ts';
+import { byBestLap, byLaps, bestLapGap, lapsGap } from './order.ts';
 
 export const qualify: HeatFormat = {
   id: 'qualify',
   label: 'Qualify',
   tag: 'qualify',
   modes: ['time'],
+  orders: ['bestLap', 'laps'],
 
-  rank(runs) {
-    return [...runs].sort((a, b) => {
-      const ba = a.bestLapMs, bb = b.bestLapMs;
-      if (ba === null && bb === null) return a.order - b.order;
-      if (ba === null) return 1;
-      if (bb === null) return -1;
-      return ba - bb;
-    });
+  rank(runs, rankBy) {
+    return [...runs].sort(rankBy === 'laps' ? byLaps : byBestLap);
   },
 
-  gap(run, leader) {
-    if (run.bestLapMs === null || leader.bestLapMs === null) return { kind: 'none' };
-    return { kind: 'time', ms: run.bestLapMs - leader.bestLapMs };
+  gap(run, leader, rankBy) {
+    return rankBy === 'laps' ? lapsGap(run, leader) : bestLapGap(run, leader);
   },
 
   display(cfg) {
+    const laps = cfg.rankBy === 'laps';
     return {
-      title: 'Qualify on best lap',
+      title: laps ? 'Qualify on most laps' : 'Qualify on best lap',
       gridTitle: 'Qualify on the grid',
       goal: `${minutes(cfg)} MIN`,
-      goalNote: 'best lap wins',
+      goalNote: laps ? 'most laps wins' : 'best lap wins',
       clock: 'countdown',
-      showLaps: false,
-      highlightRaceBest: false,
+      showLaps: laps,
+      highlightRaceBest: laps,
     };
   },
 };

@@ -26,7 +26,7 @@ import { loadConfig } from './config.ts';
 import { SOURCES } from './sources/index.ts';
 import { STORAGES } from './storage/index.ts';
 import { SINKS, type Sink } from './sinks/index.ts';
-import { FORMATS } from './formats/index.ts';
+import { FORMATS, withClubOrder } from './formats/index.ts';
 import { EXTENSIONS } from './extensions/index.ts';
 import { Hub } from './server/hub.ts';
 import { Http, json, readJson, refuse } from './server/http.ts';
@@ -81,7 +81,10 @@ const formatIds = (Array.isArray(config.formats) ? config.formats : Object.keys(
   log(`config: unknown race format "${id}"; skipped`);
   return false;
 });
-const formats = Object.fromEntries((formatIds.length ? formatIds : Object.keys(FORMATS)).map((id) => [id, FORMATS[id]]));
+// "rankBy": the club's default order per format, e.g. { "qualify": "laps" }
+const { formats, warnings: orderWarnings } = withClubOrder(
+  Object.fromEntries((formatIds.length ? formatIds : Object.keys(FORMATS)).map((id) => [id, FORMATS[id]])), config.rankBy);
+orderWarnings.forEach((w) => log(`config: ${w}`));
 
 const cars = await loadCars(storage, join(ROOT, 'electron', 'seed', 'cars.json'));
 const engine = new RaceEngine(cars, { formats });
@@ -123,7 +126,7 @@ setupDiag(ctx, { sourceId: sourcePlugin.id, recentLog, lastTag: fleet.lastTag })
 
 hub.onConnect((send) => send({
   type: 'hello', protocol: PROTOCOL, source: source.name, registering: fleet.registering(), lastTag: fleet.lastTag(), maxCars: ctx.maxCars,
-  formats: Object.values(formats).map((f) => ({ id: f.id, label: f.label, modes: f.modes })),
+  formats: Object.values(formats).map((f) => ({ id: f.id, label: f.label, modes: f.modes, orders: f.orders })),
 }), 'public');
 http.route('GET /api/results', async (_req, res) => {
   // label and tag come from the heat's format (an unknown one, e.g. from a removed plugin, shows its id)

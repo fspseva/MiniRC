@@ -45,7 +45,7 @@ Public messages: `access`, `state`, `lap`, `inferred`, `tracks`, `settings`, `re
 
 | type | when | fields |
 |---|---|---|
-| `hello` | on connect | `protocol` (1), `source` (name of the timing source, e.g. `"simulator"`), `registering` (carId or null), `lastTag` (see `tag`, or null), `maxCars`, `formats`: the race formats on offer, `[{ id, label, modes: ["time", "laps"] }]` |
+| `hello` | on connect | `protocol` (1), `source` (name of the timing source, e.g. `"simulator"`), `registering` (carId or null), `lastTag` (see `tag`, or null), `maxCars`, `formats`: the race formats on offer, `[{ id, label, modes: ["time", "laps"], orders: ["laps", "bestLap"] }]` (`orders`: what a heat can be ordered by, the club's default first; left out if the format has only one order) |
 | `state` | on every change; every 100 ms while a heat is live | `state`: Snapshot (below) |
 | `lap` | a car completed a lap | `lap`: `{ carId, driver, lap, lapMs, personalBest, raceBest, finished }` |
 | `inferred` | missed laps were inferred for a car | `carId`, `driver`, `count` |
@@ -95,7 +95,7 @@ A rejected command answers that client with `error`. Accepted commands answer wi
 **Heat**
 | type | fields | notes |
 |---|---|---|
-| `configure` | `config`: partial RaceConfig | puts the heat on the grid; `kind` must be one of `hello.formats` (a `mode` the format doesn't support becomes its first mode); `minLapMs` always comes from the active track |
+| `configure` | `config`: partial RaceConfig | puts the heat on the grid; `kind` must be one of `hello.formats` (a `mode` the format doesn't support becomes its first mode; `rankBy`, `laps` or `bestLap`, left out or unsupported, becomes its first order); `minLapMs` always comes from the active track |
 | `start` | none | 3-2-1 countdown, then green |
 | `flag` | none | chequered flag now |
 | `abort` | none | stop the heat without results |
@@ -140,7 +140,7 @@ The server answers both, and greets operators on connect, with `dashboards` `{ l
 | `GET /api/settings` | the `settings` object above |
 | `POST /api/settings` | body: any of `clubName`, `tagline`, `accent`, `render` (null = defaults), `logo` (data URL of a PNG/JPG/WebP/SVG, or null to remove). Answer `{ ok, settings }` or `400 { ok: false, error }` |
 | `GET /api/logo` | the logo image, or 404 |
-| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap }] }` (`label`, `tag`: from the heat's format) |
+| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, rankBy, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap }] }` (`label`, `tag`: from the heat's format) |
 | `GET /api/operator` | public. `{ layout, layouts: [{ id, label }], modules, pin, urls }`: the default layout (`"layout"` in `minirc.config.json`), the layouts to pick from, the Operator modules (`[{ id, label, hint?, page?, widgets?: [{ id, label }] }]`, see `src/server/operator.ts`), whether an operator PIN is on, and this computer's addresses on the network |
 | `POST /api/login` | public. `{ pin }` → `{ ok }` and a session cookie, or `401 { ok: false, error }` (5 wrong PINs a minute → wait) |
 | `POST /api/logout` | public. Forgets this browser's session |

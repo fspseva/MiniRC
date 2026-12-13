@@ -17,6 +17,8 @@ export interface StoredResult {
 }
 export interface StoredHeat {
   id: number; name: string; kind: string; mode: string; finishedAt: string; bestMs: number | null;
+  /** What ordered the heat ('laps' or 'bestLap'); null on heats stored before the setting existed. */
+  rankBy?: string | null;
   results: StoredResult[];
 }
 

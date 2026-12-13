@@ -70,6 +70,9 @@ export const bestThree: HeatFormat = {
 };
 ```
 
+A format that lets each heat choose its order also lists `orders` (the default first), and gets the chosen one
+as `rankBy` in `rank`, `gap` and `display(cfg)` (see `src/formats/order.ts`).
+
 Add it to `FORMATS`. `test/formats.test.ts` checks every format automatically. The Operator offers it, and
 the Big screen and result image show it without any change.
 

@@ -43,7 +43,7 @@ export class Store {
 
   /** Today's heats with results, newest first. */
   heatsOfDay(day = today()) {
-    const heats = this.db.prepare('SELECT id, name, kind, mode, finished_at AS finishedAt, best_ms AS bestMs FROM heats WHERE day = ? ORDER BY id DESC').all(day) as any[];
+    const heats = this.db.prepare(`SELECT id, name, kind, mode, finished_at AS finishedAt, best_ms AS bestMs, json_extract(snapshot, '$.config.rankBy') AS rankBy FROM heats WHERE day = ? ORDER BY id DESC`).all(day) as any[];
     const res = this.db.prepare(`SELECT id, driver, car_id AS carId, car_name AS carName, car_color AS carColor, car_color2 AS carColor2,
       pos, laps, best_ms AS bestMs, total_ms AS totalMs, gap FROM heat_results WHERE heat_id = ? ORDER BY pos`);
     return heats.map((h) => ({ ...h, results: (res.all(h.id) as any[]).map((r) => ({ ...r, gap: JSON.parse(r.gap) })) }));
