@@ -99,7 +99,8 @@ export const CARD = { W: 1080, H: 1920, SAFE_TOP: 250, SAFE_BOTTOM: 1580, SAFE_S
 /**
  * Driver image + the full heat result.
  * r: the driver's result { id, driver, pos, laps, bestMs, gap, carName, carColor }
- * h: heat { name, tag (from its format, '' for a plain race), finishedAt, results: [...every driver] }
+ * h: heat { name, tag (from its format, '' for a plain race), rankBy, finishedAt, results: [...every driver] }
+ *    rankBy 'laps': the lap count is the headline and the highlighted column; otherwise the fastest lap is
  * club: { clubName, tagline, accent, logo }
  * opts.guides: draws the safe zone (for checking only)
  *
@@ -123,6 +124,7 @@ export async function renderCard(r, h, club = {}, opts = {}) {
   const total = results.length;
   const heatBest = Math.min(...results.map((x) => x.bestMs ?? Infinity));
   const hadBest = r.bestMs != null && r.bestMs === heatBest;
+  const onLaps = h.rankBy === 'laps';
 
   // decoration in the bands Instagram covers: the waving flag from the big screen, fading out
   flagBand(ctx, 0, 0, W, 230, 'down', 900, C.flag);
@@ -160,8 +162,9 @@ export async function renderCard(r, h, club = {}, opts = {}) {
     },
   });
 
-  // 3. fastest-lap badge (only if it was theirs), in the big-screen style: accent + ★ + shine
-  if (hadBest) {
+  // 3. badge, in the big-screen style: accent + shine. Heat ordered by laps: the driver's lap count (plus the
+  // fastest lap, if theirs). Otherwise: fastest lap, only if it was theirs.
+  if (onLaps || hadBest) {
     blocks.push({
       h: 116,
       draw(y) {
@@ -176,7 +179,12 @@ export async function renderCard(r, h, club = {}, opts = {}) {
         ctx.fillStyle = g; ctx.fillRect(-130, -80, 260, 160);
         ctx.restore();
         font(ctx, 900, 76, 'extra-condensed'); ctx.fillStyle = C.areia;
-        ctx.fillText('★ FASTEST LAP', P + 44, y + 86);
+        ctx.fillText(onLaps ? `${r.laps} ${r.laps === 1 ? 'LAP' : 'LAPS'}` : '★ FASTEST LAP', P + 44, y + 86);
+        if (onLaps && hadBest) {
+          ctx.textAlign = 'right';
+          font(ctx, 900, 44, 'extra-condensed'); ctx.fillText('★ FASTEST LAP', P + IW - 32, y + 74);
+          ctx.textAlign = 'left';
+        }
       },
     });
   }
@@ -199,7 +207,9 @@ export async function renderCard(r, h, club = {}, opts = {}) {
       font(ctx, 500, 17); ctx.fillStyle = C.papel35;
       spaced(ctx, 'DRIVER', cols.name, y + 22, 4);
       ctx.textAlign = 'right';
+      ctx.fillStyle = onLaps ? C.areia : C.papel35;
       spaced(ctx, 'LAPS', cols.laps, y + 22, 4);
+      ctx.fillStyle = C.papel35;
       spaced(ctx, 'BEST', cols.best, y + 22, 4);
       spaced(ctx, 'GAP', cols.gap, y + 22, 4);
       ctx.textAlign = 'left';
@@ -223,7 +233,9 @@ export async function renderCard(r, h, club = {}, opts = {}) {
         fit(ctx, nm, 800, 56 * sc, maxNW, 'condensed');
         ctx.fillStyle = me ? C.areia : C.papel; ctx.fillText(nm, cols.name, base);
         font(ctx, 700, 48 * sc, 'condensed'); ctx.textAlign = 'right';
-        ctx.fillStyle = C.papel; ctx.fillText(String(x.laps ?? '—'), cols.laps, base);
+        if (onLaps) font(ctx, 900, 58 * sc, 'condensed');   // the column that decided the order stands out
+        ctx.fillStyle = onLaps ? C.areia : C.papel; ctx.fillText(String(x.laps ?? '—'), cols.laps, base);
+        font(ctx, 700, 48 * sc, 'condensed');
         const isBest = x.bestMs != null && x.bestMs === heatBest;
         ctx.fillStyle = isBest ? C.areia : C.papel60;
         const bt = x.bestMs != null ? fmtLap(x.bestMs) : '—';

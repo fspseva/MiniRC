@@ -19,3 +19,11 @@ test('stores a finished heat and lists it for today', () => {
   assert.equal(heats[0].results.length, 2);
   assert.deepEqual(heats[0].results[1].gap, { kind: 'laps', laps: 1 });
 });
+
+test('a stored heat keeps what ordered it', () => {
+  const store = new Store(':memory:');
+  const snap = (config: object) => ({ config: { heatName: 'Q1', kind: 'qualify', mode: 'time', ...config }, raceBest: null, standings: [] });
+  store.saveHeat(snap({}));
+  store.saveHeat(snap({ rankBy: 'laps' }));
+  assert.deepEqual(store.heatsOfDay().map((h) => h.rankBy), ['laps', null]);
+});

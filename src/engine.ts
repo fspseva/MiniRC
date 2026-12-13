@@ -79,6 +79,7 @@ export class RaceEngine extends EventEmitter {
     const format = this.formats[config.kind];
     if (!format) throw new Error(`Unknown race format: ${config.kind}`);
     if (!format.modes.includes(config.mode)) config = { ...config, mode: format.modes[0] };
+    config = { ...config, rankBy: format.orders?.includes(config.rankBy!) ? config.rankBy : format.orders?.[0] };
     const carIds = new Set(this.cars.map((c) => c.id));
     for (const e of config.entries) {
       if (!carIds.has(e.carId)) throw new Error(`Unknown car: ${e.carId}`);
@@ -363,7 +364,7 @@ export class RaceEngine extends EventEmitter {
     for (const r of this.runs.values()) {
       views.set({ carId: r.car.id, order: r.order, laps: this.lapCount(r), crossings: r.crossings, bestLapMs: this.bestLap(r) }, r);
     }
-    const sorted = format.rank([...views.keys()]);
+    const sorted = format.rank([...views.keys()], this.config?.rankBy);
 
     const rb = this.raceBest();
     const leader = sorted[0];
@@ -371,7 +372,7 @@ export class RaceEngine extends EventEmitter {
       const r = views.get(v)!;
       const laps = v.laps;
       const times = this.lapTimes(r);
-      const gap: Standing['gap'] = i === 0 ? { kind: 'leader' } : format.gap(v, leader);
+      const gap: Standing['gap'] = i === 0 ? { kind: 'leader' } : format.gap(v, leader, this.config?.rankBy);
       return {
         pos: i + 1,
         carId: r.car.id,
@@ -408,7 +409,8 @@ export class RaceEngine extends EventEmitter {
       greenAt: this.greenAt,
       elapsedMs,
       remainingMs: cfg?.mode === 'time' ? Math.max(0, cfg.durationMs - elapsedMs) : null,
-      leaderLaps: standings[0]?.laps ?? 0,
+      // the most laps of any car: with a best-lap order, first place may not be the one furthest ahead
+      leaderLaps: Math.max(0, ...standings.map((s) => s.laps)),
       standings,
       display: cfg ? this.format().display(cfg) : null,
       raceBest: this.raceBest(),
