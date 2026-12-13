@@ -52,6 +52,11 @@ test('import → heat → turns counted; ids never reach public screens', { time
     assert.match(viewer.last('error').message, /operator/);
     assert.equal(operator.last('drivers').drivers.length, 6);
 
+    const slot = (d: any) => ({ reg: d.reg, className: 'Prototype' });
+    const [first, , third] = operator.last('drivers').drivers;
+    await operator.send({ type: 'drivers.arrange', heats: [[slot(first), slot(third), { reg: 'nobody', className: 'Prototype' }]] });
+    assert.deepEqual(operator.last('drivers').arranged, [[slot(first), slot(third)]]);
+
     await operator.send({ type: 'addTrack', name: 'T', minLapMs: 1000 });
     const [a, b] = operator.last('drivers').drivers;
     const entries = [a, b].map((d, i) => ({ carId: String(i + 1), driver: d.label, driverId: d.reg, className: 'Prototype' }));
@@ -63,6 +68,7 @@ test('import → heat → turns counted; ids never reach public screens', { time
     await sleep(500);
     assert.deepEqual(operator.last('drivers').drivers.map((d: any) => d.classes[0].races), [1, 1, 0, 0, 0, 0]);
     assert.deepEqual(operator.last('drivers').current, []);
+    assert.deepEqual(operator.last('drivers').arranged, [[slot(third)]]);   // the first one has raced
 
     const results = await (await fetch(`http://127.0.0.1:${port}/api/results?as=public`)).text();
     assert.ok(results.includes(a.label));
@@ -73,6 +79,7 @@ test('import → heat → turns counted; ids never reach public screens', { time
     server = await start(dir, port);
     const after = await screen(port);
     assert.deepEqual(after.last('drivers').drivers.map((d: any) => d.classes[0].races), [1, 1, 0, 0, 0, 0]);
+    assert.deepEqual(after.last('drivers').arranged, [[slot(third)]]);
     after.close();
     assert.doesNotMatch(await readFile(join(dir, 'drivers.json'), 'utf8'), /@example\.com|555|Nowhere/);
   } finally {

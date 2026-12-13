@@ -119,8 +119,36 @@ export function recordHeat(drivers: Driver[], entries: { driverId?: string; clas
   return n;
 }
 
+export interface Slot { reg: string; className: string }
+
+/** Hand-arranged heats, from an operator or the file: only drivers and classes on the roster, each once. */
+export function cleanHeats(drivers: Driver[], input: unknown): Slot[][] {
+  if (!Array.isArray(input)) return [];
+  const byReg = new Map(drivers.map((d) => [d.reg, d]));
+  const seen = new Set<string>();
+  return input.slice(0, MAX_DRIVERS).map((heat) => (Array.isArray(heat) ? heat.slice(0, 100) : []).flatMap((s: any): Slot[] => {
+    const d = byReg.get(s?.reg);
+    const key = JSON.stringify([s?.reg, s?.className]);
+    if (!d?.classes.some((c) => c.name === s?.className) || seen.has(key)) return [];
+    seen.add(key);
+    return [{ reg: d.reg, className: s.className }];
+  })).filter((h) => h.length);
+}
+
+/** A heat was raced: each of its drivers leaves the first hand-arranged heat they were waiting in. */
+export function dropRaced(heats: Slot[][], entries: { driverId?: string; className?: string }[]): Slot[][] {
+  const left = heats.map((h) => [...h]);
+  for (const e of entries) {
+    for (const h of left) {
+      const i = h.findIndex((s) => s.reg === e.driverId && (e.className === undefined || s.className === e.className));
+      if (i >= 0) { h.splice(i, 1); break; }
+    }
+  }
+  return left.filter((h) => h.length);
+}
+
 /** data/drivers.json → drivers. Throws if it isn't a roster; a broken record is dropped. */
-export function parseRoster(text: string): { drivers: Driver[]; importedAt: number | null } {
+export function parseRoster(text: string): { drivers: Driver[]; arranged: Slot[][]; importedAt: number | null } {
   const doc = JSON.parse(text);
   if (!Array.isArray(doc?.drivers)) throw new Error('not a roster');
   const num = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : 0);
@@ -139,5 +167,5 @@ export function parseRoster(text: string): { drivers: Driver[]; importedAt: numb
       classes: d.classes.slice(0, MAX_CLASSES).map((c: any) => ({ name: cleanText(c?.name, 40), turns: num(c?.turns), races: num(c?.races), lastRacedAt: time(c?.lastRacedAt) })),
     });
   }
-  return { drivers, importedAt: time(doc.importedAt) };
+  return { drivers, arranged: cleanHeats(drivers, doc.arranged), importedAt: time(doc.importedAt) };
 }

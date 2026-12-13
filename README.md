@@ -147,6 +147,8 @@ For events where people enrol somewhere else and you get a driver list.
 2. The **Event heats** widget on the dashboard proposes the upcoming heats: one class per heat, fewest races
    first, one driver per car that has a transponder. **Put in Next heat**, change anything you like, then
    **Send to grid**.
+   To change who races when, **↑** / **↓** on a driver moves them to the previous or next heat of their class
+   (a full heat swaps one driver back). Heats you changed stay as arranged; **Auto order** undoes the moves.
 3. **During the event**, import again whenever more people enrol. New drivers join the current round,
    existing ones are updated, nobody is removed and race counts are kept.
 4. **Sit out** or **✕** a driver who isn't coming. **New event** empties the roster.

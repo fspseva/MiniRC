@@ -115,6 +115,7 @@ driver. `state` never includes them. The same `driverId` twice in a heat is refu
 |---|---|
 | `drivers.setActive` | `reg`, `active` (false = sitting out) |
 | `drivers.remove` | `reg` |
+| `drivers.arrange` | `heats` (`[[{ reg, className }]]`, the heats moved by hand; `[]` = automatic order) |
 | `drivers.clear` | none (new event) |
 
 **Cars and transponders** (not allowed while a heat is live, except `editCar`)
