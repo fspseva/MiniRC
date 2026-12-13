@@ -98,7 +98,8 @@ Adding another lap counter is one file: see [CONTRIBUTING.md](CONTRIBUTING.md#ad
 | **Race** | the dashboard |
 | **Cars & transponders** | add cars, names, one or two colours, register each transponder |
 | **Tracks** | your tracks, which one is active, minimum lap, ✎ track builder, **Assembly ↗** sheet |
-| **Results** | today's heats and each driver's result image |
+| **Results** | today's heats: the results of each as an image, PDF or JSON, and each driver's result image |
+| **Race grid** | the Finals, worked out from today's qualifying heats |
 | **Kiosk** | the sign-up queue and the kiosk's settings (when the kiosk is on) |
 | **Brand** | club name, second line, accent colour, logo |
 | **Timing** | the timing device, connection, diagnostics and the log |
@@ -130,6 +131,19 @@ The dashboard is a canvas of **widgets**:
    ± fixes a lap; inferred laps can be undone.
 5. At the end the big screen shows the podium. Under **Today's results**, **Image** downloads each driver's
    result image (headlined by laps or fastest lap, following the heat's order) and the copy button puts it on the clipboard.
+
+6. Each heat also has its results as a whole: **Image**, **PDF** and **JSON** next to the heat's name. The
+   PDF and JSON files are also saved to the data folder, in `results/`, when the heat finishes (the PDF's
+   built-in font keeps Western European accents only; the image and JSON keep every name as typed).
+
+### Race grid: from qualifying to the Finals
+Press **Calculate race grid and heats** on Results (or open **Race grid** in the menu).
+1. Today's **Qualify** heats are listed. Untick a heat, a single run or a driver that shouldn't count.
+2. Drivers are ranked by their best run: fastest lap, or number of laps. They're told apart by name, so type
+   each name the same way every time.
+3. The fastest go in the **A Final**, the next in the **B Final**, and so on. Choose how many per Final; only
+   cars with a transponder are used, and each driver keeps the car of their best run when it's free.
+4. **Send to grid →** puts a Final on the grid, fastest first. Start it from Race control.
 
 The **Big screen** widget switches what the big screen shows: **Automatic** follows the race, or force the
 **Club logo** or the **Standings**.

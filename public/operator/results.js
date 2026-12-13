@@ -45,8 +45,17 @@ export function createResults(ctx) {
     a.click();
   }
 
+  /** The image of the whole heat (the PDF and JSON come from the server). */
+  async function downloadHeat(heatId) {
+    const h = data?.heats.find((x) => x.id === heatId); if (!h) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await renderCard(null, h, data.settings));
+    a.download = `results-${h.name}.png`.replace(/\s+/g, '-').toLowerCase();
+    a.click();
+  }
+
   ctx.on('hello', load);
   ctx.on('settings', load);
   ctx.on('results', load);
-  return { load, find, copy, download, get: () => data };
+  return { load, find, copy, download, downloadHeat, get: () => data };
 }

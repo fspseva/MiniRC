@@ -27,6 +27,7 @@ const CORE_HEAD: OperatorModule[] = [
   { id: 'cars', label: 'Cars & transponders', hint: 'Add cars, register transponders', page: 'cars', widgets: [{ id: 'car-status', label: 'Car status', size: { w: 4, h: 6 } }] },
   { id: 'tracks', label: 'Tracks', hint: 'Active track, minimum lap, layout', page: 'tracks', widgets: [{ id: 'active-track', label: 'Active track', size: { w: 4, h: 10 } }] },
   { id: 'results', label: 'Results', hint: "Today's heats and result images", page: 'results', widgets: [{ id: 'results', label: "Today's results", size: { w: 8, h: 10 } }] },
+  { id: 'race-grid', label: 'Race grid', hint: 'Finals from today\'s qualifying', page: 'race-grid' },
   { id: 'big-screen', label: 'Big screen', widgets: [{ id: 'big-screen', label: 'Big screen', size: { w: 8, h: 7 } }] },
 ];
 const CORE_TAIL: OperatorModule[] = [

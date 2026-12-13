@@ -19,6 +19,9 @@ export interface StoredHeat {
   id: number; name: string; kind: string; mode: string; finishedAt: string; bestMs: number | null;
   /** What ordered the heat ('laps' or 'bestLap'); null on heats stored before the setting existed. */
   rankBy?: string | null;
+  /** The heat's length: milliseconds (time mode) and laps (laps mode). */
+  durationMs?: number | null;
+  lapsToRun?: number | null;
   results: StoredResult[];
 }
 
@@ -40,6 +43,8 @@ export interface Storage {
 
   /** Stores a finished heat. Returns where it went, for the log. */
   saveHeat(snap: Snapshot): Promise<string>;
+  /** Keeps a results file of a finished heat (JSON, PDF). Returns where it went, for the log. */
+  writeResult(name: string, data: Buffer): Promise<string>;
   /** Heats finished on a day (YYYY-MM-DD, local time; default today), newest first. */
   heatsOfDay(day?: string): Promise<StoredHeat[]>;
 }

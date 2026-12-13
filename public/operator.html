@@ -81,7 +81,8 @@
 
   /* results */
   .heat { margin-bottom: 18px; }
-  .heat-h { padding: 6px 0; } .heat-h small { color: var(--fg-60); margin-left: 6px; }
+  .heat-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; } .heat-h small { color: var(--fg-60); margin-left: 6px; }
+  .heat-h .ra { display: flex; gap: 8px; }
   .res-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--fg-12); }
   .res-row .rp { font-weight: 800; font-size: 22px; font-stretch: 62%; }
   .res-row small { display: block; color: var(--fg-60); font-size: 12px; }
