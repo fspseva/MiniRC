@@ -9,13 +9,16 @@ export const PALETTE = ['#E5484D', '#2F6FDF', '#E8B923', '#3FB27F', '#A855F7', '
 export const HEX = /^#[0-9a-f]{6}$/i;
 const cleanClass = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 40);
 
+/** Cars saved before they had a number get their id. */
+const numbered = (cars: Car[]) => cars.map((c) => ({ ...c, number: c.number || c.id }));
+
 /** Loads the fleet; the first time, from the seed (4 cars with simulator transponders). */
 export async function loadCars(storage: ServerContext['storage'], seedFile: string): Promise<Car[]> {
   const text = await storage.readDoc('cars');
-  if (text !== null) return JSON.parse(text);
+  if (text !== null) return numbered(JSON.parse(text));
   const seed = await readFile(seedFile, 'utf8');
   await storage.writeDoc('cars', seed);
-  return JSON.parse(seed);
+  return numbered(JSON.parse(seed));
 }
 
 export function setupCars(ctx: ServerContext) {
@@ -40,11 +43,11 @@ export function setupCars(ctx: ServerContext) {
     if (!car) return;
     for (const other of cars) if (other !== car && other.tag === tag) {
       other.tag = '';
-      log(`transponder ${tag} was on car ${other.id}; car ${other.id} now has no transponder`);
+      log(`transponder ${tag} was on car ${other.number}; car ${other.number} now has no transponder`);
     }
     car.tag = tag;
     await saveCars();
-    log(`car ${car.id} (${car.name}) registered with transponder ${tag}`);
+    log(`car ${car.number} (${car.name}) registered with transponder ${tag}`);
     hub.broadcast({ type: 'registered', carId: car.id, tag });
     pushState();
   }
@@ -68,7 +71,7 @@ export function setupCars(ctx: ServerContext) {
     const color = HEX.test(msg.color) ? msg.color : PALETTE[(Number(id) - 1) % PALETTE.length];
     const className = typeof msg.className === 'string' ? cleanClass(msg.className) : '';
     const full = cars.filter((c) => c.racing !== false).length >= ctx.maxRacing;
-    cars.push({ id, tag: '', name, color, ...(className && { className }), ...(full && { racing: false }) });
+    cars.push({ id, number: id, tag: '', name, color, ...(className && { className }), ...(full && { racing: false }) });
     log(`car ${id} (${name}) added`);
     carsChanged();
   });
@@ -77,19 +80,25 @@ export function setupCars(ctx: ServerContext) {
     const i = cars.findIndex((c) => c.id === String(msg.carId));
     if (i < 0) throw new Error('Unknown car.');
     if (engine.phase === 'grid' && engine.config?.entries.some((e) => e.carId === cars[i].id)) {
-      throw new Error(`Car ${cars[i].id} is on the grid. Abort the heat first.`);
+      throw new Error(`Car ${cars[i].number} is on the grid. Abort the heat first.`);
     }
     if (registering?.carId === cars[i].id) {
       registering = null;
       hub.broadcast({ type: 'registering', carId: null }); // otherwise the Operator keeps showing "Cancel"
     }
     const [gone] = cars.splice(i, 1);
-    log(`car ${gone.id} (${gone.name}) removed`);
+    log(`car ${gone.number} (${gone.name}) removed`);
     carsChanged();
   });
   hub.command('editCar', (msg) => {
     const car = findCar(msg.carId);
     if (typeof msg.name === 'string' && msg.name.trim()) car.name = msg.name.trim().slice(0, 30);
+    // number: what's on the car; '' goes back to the id. A car still named "Car N" is renamed with it.
+    if (typeof msg.number === 'string') {
+      const number = msg.number.trim().slice(0, 4) || car.id;
+      if (car.name.toLowerCase() === `car ${car.number ?? car.id}`.toLowerCase()) car.name = `Car ${number}`;
+      car.number = number;
+    }
     if (HEX.test(msg.color)) car.color = msg.color;
     // second livery colour: a colour, or null to go back to one colour
     if (msg.color2 === null) delete car.color2;
@@ -112,7 +121,7 @@ export function setupCars(ctx: ServerContext) {
       if (total > ctx.maxRacing) throw new Error(`Up to ${ctx.maxRacing} cars can race. Untick others first.`);
     } else if (engine.phase === 'grid') {
       const onGrid = chosen.find((c) => engine.config?.entries.some((e) => e.carId === c.id));
-      if (onGrid) throw new Error(`Car ${onGrid.id} is on the grid. Abort the heat first.`);
+      if (onGrid) throw new Error(`Car ${onGrid.number} is on the grid. Abort the heat first.`);
     }
     for (const car of chosen) {
       if (racing) delete car.racing;

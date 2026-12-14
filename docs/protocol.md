@@ -71,7 +71,7 @@ Defined in `src/types.ts` (`Snapshot`, `Standing`, `RaceConfig`). A car (`cars[]
               "durationMs": 300000, "laps": 20, "entries": [{ "carId": "1", "driver": "Ana" }],
               "minLapMs": 3000, "firstCrossingStarts": true, "finishTimeoutMs": 20000,
               "autoFillMissed": true, "missedTolerance": 0.15 },          // null when idle
-  "cars": [{ "id": "1", "tag": "A1B2C", "name": "Red", "color": "#E5484D", "className": "Mini-Z" }],  // className optional
+  "cars": [{ "id": "1", "number": "1", "tag": "A1B2C", "name": "Red", "color": "#E5484D", "className": "Mini-Z" }],  // className optional; number: what's on the car, may repeat. A standing has carNumber when it differs from carId
   "countdownEndsAt": null, "greenAt": null, "elapsedMs": 0,
   "remainingMs": null,                                                    // time mode only
   "leaderLaps": 0,
@@ -124,7 +124,7 @@ driver. `state` never includes them. The same `driverId` twice in a heat is refu
 |---|---|
 | `addCar` | `name?`, `color?` (`#RRGGBB`), `className?` |
 | `setRacing` | `carIds`, `racing` (boolean): in or out of the race, all or none; cars carry `racing: false` when out |
-| `editCar` | `carId`, `name?`, `color?`, `color2?` (second livery colour; `null` = one colour), `className?` (racing class; `''` = none) |
+| `editCar` | `carId`, `number?` (up to 4 characters; `''` = the id again), `name?`, `color?`, `color2?` (second livery colour; `null` = one colour), `className?` (racing class; `''` = none) |
 | `removeCar` | `carId` |
 | `register` | `carId` (the next transponder read goes to this car) |
 | `cancelRegister` | none |
@@ -156,7 +156,7 @@ The server answers both, and greets operators on connect, with `dashboards` `{ l
 | `POST /api/settings` | body: any of `clubName`, `tagline`, `accent`, `render` (null = defaults), `logo` (data URL of a PNG/JPG/WebP/SVG, or null to remove). Answer `{ ok, settings }` or `400 { ok: false, error }` |
 | `GET /api/logo` | the logo image, or 404 |
 | `POST /api/drivers/import` | `{ csv }` (the file's text, up to 2 MB; LiveTime column names, `RegistrationNumber` required) → `{ ok, added, updated, unchanged, total, problems }`, or `400 { ok: false, error }` |
-| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, rankBy, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap, className }] }` (`label`, `tag`: from the heat's format) |
+| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, rankBy, finishedAt, bestMs, results: [{ id, driver, carId, carNumber, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap, className }] }` (`label`, `tag`: from the heat's format) |
 | `GET /api/operator` | public. `{ layout, layouts: [{ id, label }], modules, pin, urls }`: the default layout (`"layout"` in `minirc.config.json`), the layouts to pick from, the Operator modules (`[{ id, label, hint?, page?, widgets?: [{ id, label }] }]`, see `src/server/operator.ts`), whether an operator PIN is on, and this computer's addresses on the network |
 | `GET /api/results/file?heat=<id>&type=pdf\|json` | public. One of today's heats as a download: a one-page PDF, or the heat results file (below). `404` for a heat that isn't today's |
 | `POST /api/login` | public. `{ pin }` → `{ ok }` and a session cookie, or `401 { ok: false, error }` (5 wrong PINs a minute → wait) |
@@ -184,7 +184,7 @@ When a heat finishes, its results are written to `data/results/` as `<date>-<tim
             "finishedAt": "2026-12-13T11:26:27.812Z" },
   "bestLap": { "driver": "Ana", "ms": 6235 },              // null if nobody completed a lap
   "results": [                                             // in finishing order
-    { "pos": 1, "driver": "Ana", "class": "Mini-Z", "car": { "id": "2", "name": "Blue", "color": "#2F6FDF", "color2": null },
+    { "pos": 1, "driver": "Ana", "class": "Mini-Z", "car": { "id": "2", "number": "2", "name": "Blue", "color": "#2F6FDF", "color2": null },
       "laps": 12, "bestLapMs": 6235, "totalMs": 82100, "gap": { "kind": "leader" } }
   ]
 }

@@ -60,10 +60,11 @@ export function fmtGap(g) {
   return '';
 }
 
-/** "Car 3" for a car still called that; "Red Bull (car 3)" once it has its own name. */
+/** "Car 3" for a car still called that; "Red Bull (car 3)" once it has its own name. 3 is its number. */
 export function carLabel(c) {
   const name = String(c?.name ?? '').trim();
-  return !name || name.toLowerCase() === `car ${c.id}`.toLowerCase() ? `Car ${c.id}` : `${name} (car ${c.id})`;
+  const number = c?.number || c?.id;
+  return !name || name.toLowerCase() === `car ${number}`.toLowerCase() ? `Car ${number}` : `${name} (car ${number})`;
 }
 
 /** A car's colours as a CSS background: one colour, or two cut horizontally (top half, bottom half) for two-colour liveries. */

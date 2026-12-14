@@ -173,7 +173,7 @@ ctx.on('access', (m) => {
   $('view-only').hidden = m.level === 'operator';
 });
 // registering a transponder started elsewhere (another tablet): say so, wherever this screen is
-ctx.on('registering', (m) => { if (m.carId && current !== 'cars') toast(`Registering car ${m.carId}: pass it over the loop (Cars page)`); });
+ctx.on('registering', (m) => { if (m.carId && current !== 'cars') toast(`Registering car ${ctx.state?.cars.find((c) => c.id === m.carId)?.number ?? m.carId}: pass it over the loop (Cars page)`); });
 
 // ---------- start: panels first, then the connection (so every panel gets the first messages) ----------
 let api;

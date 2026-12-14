@@ -60,7 +60,7 @@ export default {
       $('tbody').innerHTML = state.standings.map((s) => `
         <tr data-car="${esc(s.carId)}">
           <td class="pos">${s.pos}</td>
-          <td class="who"><b>${esc(s.driver)}</b><small><span class="sw" style="background:${esc(livery(s.color, s.color2))}"></span> ${esc(carLabel({ id: s.carId, name: s.carName }))}${s.finished && p !== 'running' ? ', finished' : ''}${s.manualLaps ? `, ${s.manualLaps} manual` : ''}</small>
+          <td class="who"><b>${esc(s.driver)}</b><small><span class="sw" style="background:${esc(livery(s.color, s.color2))}"></span> ${esc(carLabel({ id: s.carId, number: s.carNumber, name: s.carName }))}${s.finished && p !== 'running' ? ', finished' : ''}${s.manualLaps ? `, ${s.manualLaps} manual` : ''}</small>
             ${s.inferredLaps ? `<div class="inf">${s.inferredLaps} inferred lap${s.inferredLaps > 1 ? 's' : ''} <button data-uninf="${esc(s.carId)}">undo</button></div>` : ''}</td>
           <td class="n">${s.laps}</td>
           <td class="n">${esc(fmtGap(s.gap))}</td>

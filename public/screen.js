@@ -160,7 +160,7 @@ function renderGrid() {
   $('grid-list').innerHTML = state.standings.map((s) => `
     <div class="grid-item">
       <div class="bar" style="background:${esc(livery(s.color, s.color2))}"></div>
-      <div><div class="who">${esc(displayName(s.driver))}</div><div class="car">${clsTag(s.className)}${esc(carLabel({ id: s.carId, name: s.carName }))}</div></div>
+      <div><div class="who">${esc(displayName(s.driver))}</div><div class="car">${clsTag(s.className)}${esc(carLabel({ id: s.carId, number: s.carNumber, name: s.carName }))}</div></div>
     </div>`).join('');
 }
 

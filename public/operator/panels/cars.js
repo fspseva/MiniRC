@@ -45,26 +45,32 @@ export default {
       if (document.activeElement?.closest?.('#cars input[type=text]')) return;
       const groups = groupByClass(state.cars);
       const titled = groups.some((g) => g.key);   // no headings until a car has a class
+      // two cars may share a number: said on both rows, never refused
+      const numberKey = (c) => String(c.number || c.id).toLowerCase();
+      const uses = new Map();
+      for (const c of state.cars) uses.set(numberKey(c), (uses.get(numberKey(c)) ?? 0) + 1);
       const row = (c) => {
+        const n = esc(c.number || c.id);
+        const dup = uses.get(numberKey(c)) > 1;
         const waiting = registering === c.id;
         const cls = waiting ? 'waiting' : justRegistered === c.id ? 'done' : '';
         return `
         <div class="carrow ${cls}" data-car="${esc(c.id)}">
-          <input type="checkbox" class="race" ${c.racing !== false ? 'checked' : ''} ${busy || (c.racing === false && racing >= maxRacing) ? 'disabled' : ''} title="${c.racing === false && racing >= maxRacing ? `${maxRacing} cars are already in the race` : 'in the race'}" aria-label="car ${esc(c.id)} in the race">
+          <input type="checkbox" class="race" ${c.racing !== false ? 'checked' : ''} ${busy || (c.racing === false && racing >= maxRacing) ? 'disabled' : ''} title="${c.racing === false && racing >= maxRacing ? `${maxRacing} cars are already in the race` : 'in the race'}" aria-label="car ${n} in the race">
           <div class="livery">
-            <button type="button" class="lv-sw" data-pick="color" title="car colour" aria-label="car ${esc(c.id)} colour"><span style="background:${esc(c.color)}"></span></button>
-            <button type="button" class="lv-sw" data-pick="color2" title="${c.color2 ? 'second colour' : 'second colour: none (click to add one for a two-colour livery)'}" aria-label="car ${esc(c.id)} second colour"><span ${c.color2 ? `style="background:${esc(c.color2)}"` : 'class="none"'}></span></button>
+            <button type="button" class="lv-sw" data-pick="color" title="car colour" aria-label="car ${n} colour"><span style="background:${esc(c.color)}"></span></button>
+            <button type="button" class="lv-sw" data-pick="color2" title="${c.color2 ? 'second colour' : 'second colour: none (click to add one for a two-colour livery)'}" aria-label="car ${n} second colour"><span ${c.color2 ? `style="background:${esc(c.color2)}"` : 'class="none"'}></span></button>
           </div>
-          <b class="cid">CAR ${esc(c.id)}</b>
+          <label class="cid">CAR <input class="num ${dup ? 'dup' : ''}" type="text" data-f="number" value="${n}" maxlength="4" ${dup ? 'title="another car has this number"' : ''}></label>
           <input class="nm" type="text" data-f="name" value="${esc(c.name)}" maxlength="30" aria-label="car name">
-          <input class="cl" type="text" data-f="className" value="${esc(c.className ?? '')}" maxlength="40" list="car-classes" placeholder="Class" aria-label="car ${esc(c.id)} class (optional)">
+          <input class="cl" type="text" data-f="className" value="${esc(c.className ?? '')}" maxlength="40" list="car-classes" placeholder="Class" aria-label="car ${n} class (optional)">
           <div class="acts">
             ${waiting
               ? '<button class="btn sm" data-cancel>Cancel</button>'
               : `<button class="btn sm" data-reg ${busy || registering ? 'disabled' : ''}>${c.tag ? 'Re-register' : 'Register transponder'}</button>`}
             <button class="btn sm danger" data-rm ${busy ? 'disabled' : ''} title="remove this car">✕</button>
           </div>
-          <div class="tag ${c.tag ? '' : 'none'}">${c.tag ? `transponder ${esc(c.tag)}` : `${BANG}no transponder`}</div>
+          <div class="tag ${c.tag ? '' : 'none'}">${c.tag ? `transponder ${esc(c.tag)}` : `${BANG}no transponder`}${dup ? `<span class="dupnum">${BANG}number ${n} is on more than one car</span>` : ''}</div>
         </div>`;
       };
       // a class is ticked as a whole, so only when all of it fits
@@ -99,7 +105,7 @@ export default {
       else if ('cancel' in b.dataset) ctx.send({ type: 'cancelRegister' });
       else if ('rm' in b.dataset) {
         const car = ctx.state.cars.find((c) => c.id === id);
-        if (confirmTwice(b, `Click again to remove car ${id} (${car?.name})`)) ctx.send({ type: 'removeCar', carId: id });
+        if (confirmTwice(b, `Click again to remove car ${car?.number ?? id} (${car?.name})`)) ctx.send({ type: 'removeCar', carId: id });
       }
     });
     $('cars').addEventListener('change', (e) => {

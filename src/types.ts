@@ -38,6 +38,8 @@ export interface PassingSource {
 /** A car in the fleet (edited in the operator screen). */
 export interface Car {
   id: string;     // "1", "2", …
+  /** The number painted on the car. Starts as the id; editable, and two cars may share one. */
+  number?: string;
   tag: string;    // transponder id ('' = none)
   name: string;   // "Red"
   color: string;  // identification colour on screen
@@ -92,6 +94,8 @@ export interface Standing {
   pos: number;
   carId: string;
   driver: string;
+  /** The car's number; left out when it is the same as carId. */
+  carNumber?: string;
   carName: string;
   color: string;
   color2: string | null;

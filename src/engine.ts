@@ -86,7 +86,7 @@ export class RaceEngine extends EventEmitter {
     }
     const used = new Set<string>();
     for (const e of config.entries) {
-      if (used.has(e.carId)) throw new Error(`Car ${e.carId} assigned to two drivers.`);
+      if (used.has(e.carId)) throw new Error(`Car ${this.cars.find((c) => c.id === e.carId)?.number ?? e.carId} assigned to two drivers.`);
       used.add(e.carId);
     }
     this.config = config;
@@ -161,7 +161,7 @@ export class RaceEngine extends EventEmitter {
     }
     const run = this.runs.get(car.id);
     if (!run) {
-      this.emit('log', `Car ${car.id} crossed but is not on the grid.`);
+      this.emit('log', `Car ${car.number ?? car.id} crossed but is not on the grid.`);
       return;
     }
     this.countCrossing(run, p.t, false);
@@ -175,7 +175,7 @@ export class RaceEngine extends EventEmitter {
       // faster than the track's minimum lap: reverse, crash or car stopped on the loop.
       // Under 1 s it's the same pass read twice, not worth a log line.
       if (t - last >= SAME_PASS_MS) {
-        this.emit('log', `read ignored: car ${run.car.id}, ${((t - last) / 1000).toFixed(1)} s (track minimum ${(cfg.minLapMs / 1000).toFixed(1)} s)`);
+        this.emit('log', `read ignored: car ${run.car.number ?? run.car.id}, ${((t - last) / 1000).toFixed(1)} s (track minimum ${(cfg.minLapMs / 1000).toFixed(1)} s)`);
       }
       return;
     }
@@ -251,7 +251,7 @@ export class RaceEngine extends EventEmitter {
     }
     if (add > 0) {
       this.emit('inferred', { carId: run.car.id, driver: run.entry.driver, count: add });
-      this.emit('log', `Missed lap inferred: car ${run.car.id} (${run.entry.driver}) +${add}`);
+      this.emit('log', `Missed lap inferred: car ${run.car.number ?? run.car.id} (${run.entry.driver}) +${add}`);
     }
   }
 
@@ -379,6 +379,7 @@ export class RaceEngine extends EventEmitter {
         carId: r.car.id,
         driver: r.entry.driver,
         carName: r.car.name,
+        ...(r.car.number && r.car.number !== r.car.id && { carNumber: r.car.number }),
         color: r.car.color,
         color2: r.car.color2 ?? null,
         ...(className && { className }),

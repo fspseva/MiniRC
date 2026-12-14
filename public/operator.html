@@ -62,8 +62,11 @@
   .bs-view.on .bs-label { background: var(--accent); color: var(--bg); }
 
   /* cars and transponders */
-  .carrow { display: grid; grid-template-columns: 18px auto 48px minmax(0, 1fr) minmax(0, .7fr) auto; column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px 0; border-top: 1px solid var(--fg-12); }
-  .carrow .cid { font-size: 12px; letter-spacing: 0.12em; color: var(--fg-60); white-space: nowrap; }
+  .carrow { display: grid; grid-template-columns: 18px auto auto minmax(0, 1fr) minmax(0, .7fr) auto; column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px 0; border-top: 1px solid var(--fg-12); }
+  .carrow .cid { font-size: 12px; letter-spacing: 0.12em; color: var(--fg-60); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .carrow input.num { width: 6ch; padding: 8px 6px; font-size: 15px; font-weight: 700; text-align: center; box-sizing: content-box; }
+  .carrow input.num.dup { border-color: #ff8a7a; }
+  .carrow .dupnum { display: inline-flex; align-items: center; margin-left: 12px; color: #ff8a7a; }
   .carrow input.nm { padding: 8px 10px; font-size: 15px; font-weight: 700; min-width: 0; }
   .carrow .tag { grid-column: 4 / 7; grid-row: 2; }
   .carrow input.race, .class-h input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }

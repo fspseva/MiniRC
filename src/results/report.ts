@@ -18,7 +18,7 @@ export interface HeatReport {
   bestLap: { driver: string; ms: number } | null;
   results: {
     pos: number; driver: string; class: string | null;
-    car: { id: string; name: string; color: string; color2: string | null };
+    car: { id: string; number: string; name: string; color: string; color2: string | null };
     laps: number; bestLapMs: number | null; totalMs: number | null;
     gap: unknown;
   }[];
@@ -39,7 +39,7 @@ export function heatReport(h: StoredHeat, label: string, club: { clubName?: stri
     bestLap: best ? { driver: best.driver, ms: best.bestMs! } : null,
     results: h.results.map((r) => ({
       pos: r.pos, driver: r.driver, class: r.className ?? null,
-      car: { id: r.carId, name: r.carName, color: r.carColor, color2: r.carColor2 },
+      car: { id: r.carId, number: r.carNumber ?? r.carId, name: r.carName, color: r.carColor, color2: r.carColor2 },
       laps: r.laps, bestLapMs: r.bestMs, totalMs: r.totalMs, gap: r.gap,
     })),
   };

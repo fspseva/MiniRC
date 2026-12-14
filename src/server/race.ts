@@ -65,7 +65,7 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; ha
     const cfg: RaceConfig = { ...defaultConfig(), ...msg.config, minLapMs: opts.minLapMs() };
     cfg.entries = cleanEntries(cfg.entries);
     const out = cfg.entries.find((e) => cars.find((c) => c.id === e.carId)?.racing === false);
-    if (out) throw new Error(`Car ${out.carId} is not in the race. Tick it on the Cars page.`);
+    if (out) throw new Error(`Car ${cars.find((c) => c.id === out.carId)!.number} is not in the race. Tick it on the Cars page.`);
     engine.configure(cfg);
   });
   hub.command('start', () => {

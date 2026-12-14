@@ -28,7 +28,7 @@ test('the report holds the whole heat, and its own fastest lap', () => {
   assert.deepEqual(r.bestLap, { driver: 'João (Jo) Łukasz', ms: 6840 });
   assert.equal(r.results.length, 2);
   assert.deepEqual(r.results.map((x) => x.class), ['Stock', null]);
-  assert.deepEqual(r.results[0].car, { id: '1', name: 'Red', color: '#E5484D', color2: null });
+  assert.deepEqual(r.results[0].car, { id: '1', number: '1', name: 'Red', color: '#E5484D', color2: null });
   assert.match(fileBase(r), /^\d{4}-\d{2}-\d{2}-\d{4}-qualificacao-1$/);
 });
 

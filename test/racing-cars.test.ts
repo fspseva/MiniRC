@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setupCars } from '../src/server/cars.ts';
+import { loadCars, setupCars } from '../src/server/cars.ts';
 import { seatsOf } from '../public/operator/heat-plan.js';
 import type { Car } from '../src/types.ts';
 
@@ -42,4 +42,22 @@ test('a car on the grid cannot be taken out', () => {
   engine.phase = 'grid';
   engine.config = { entries: [{ carId: '2' }] };
   assert.throws(() => commands.setRacing({ carIds: ['2'], racing: false }), /on the grid/);
+});
+
+test('a car number starts as the id, can be edited, and may repeat', () => {
+  const { cars, commands } = setup();
+  assert.equal(cars[2].number, '3');
+  commands.editCar({ carId: '3', number: ' 77 ' });
+  commands.editCar({ carId: '4', number: '77' });
+  assert.deepEqual([cars[2].number, cars[3].number], ['77', '77']);
+  assert.equal(cars[2].name, 'Car 77');   // still the default name, so it follows the number
+  commands.editCar({ carId: '3', name: 'Red' });
+  commands.editCar({ carId: '3', number: '' });
+  assert.deepEqual([cars[2].number, cars[2].name], ['3', 'Red']);
+});
+
+test('cars saved without a number get their id', async () => {
+  const saved = JSON.stringify([{ id: '2', tag: '', name: 'Blue', color: '#2F6FDF' }]);
+  const cars = await loadCars({ readDoc: async () => saved } as any, '');
+  assert.equal(cars[0].number, '2');
 });

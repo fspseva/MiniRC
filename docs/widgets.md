@@ -70,7 +70,8 @@ One module can have both. Cars, for example, has the Car status widget and the C
    - live data lines use monospace.
 5. **No separators.** No " · ", " | " or " / " between pieces of text. Use `.sub`, commas, or plain words
    ("race at 10:02", "17 laps, best 6.209").
-6. **Cars** are labelled with `carLabel(car)` from `/client.js`: "Car 3", or "Red Bull (car 3)". Always show the
+6. **Cars** are labelled with `carLabel(car)` from `/client.js`: "Car 3", or "Red Bull (car 3)" (3 is the car's
+   `number`, not its `id`). Always show the
    car's colour swatch (`.sw`) next to it.
 7. **A widget never stores settings.** It reads `ctx` and sends commands. Its own preferences (none yet)
    stay on the device.
