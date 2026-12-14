@@ -127,7 +127,8 @@ The dashboard is a canvas of **widgets**:
 2. **Tracks:** add your track and set its minimum lap, just under the fastest possible lap. There is always
    one active track.
 3. **Next heat:** name, Race or Qualify, time or laps, **Order by** (number of laps or fastest lap), and a driver for each car (or **Put in Next heat**
-   from the Heat planner). **Send to grid →** shows the grid on the big screen.
+   from the Heat planner). The swap button beside a car exchanges drivers with any other car, say to bring in a spare
+   when one breaks. **Send to grid →** shows the grid on the big screen.
 4. **Start** runs the 3-2-1 countdown. **Chequered flag** ends a heat early; **Abort** cancels it.
    ± fixes a lap; inferred laps can be undone.
 5. At the end the big screen shows the podium. Under **Today's results**, **Image** downloads each driver's

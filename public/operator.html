@@ -22,11 +22,13 @@
   .pill.accent { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 800; }
 
 
-  .entry { display: grid; grid-template-columns: 22px minmax(0, 1fr) 170px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--fg-12); }
+  .entry { display: grid; grid-template-columns: 22px minmax(0, 1fr) 188px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--fg-12); }
   .entry .car { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-60); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .entry .car.notag { color: #ff8a7a; }
   .entry .sw { width: 10px; height: 10px; flex: none; }
   .entry .car .lbl { overflow: hidden; text-overflow: ellipsis; }
+  .entry .car .swap { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: auto; padding: 0; background: none; border: 1px solid var(--fg-12); color: var(--fg-60); cursor: pointer; }
+  .entry .car .swap:hover, .entry .car .swap:focus-visible { border-color: var(--fg-35); color: var(--fg); }
   .entry input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
 
 

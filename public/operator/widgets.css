@@ -113,6 +113,15 @@ input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); }
 .cp-any { margin: 0; white-space: nowrap; }
 .cp-acts { display: flex; gap: 6px; margin-top: 14px; }
 
+/* ---------- car swap (public/operator/car-swap.js) ---------- */
+.cswap { position: fixed; z-index: 70; width: 340px; max-width: calc(100vw - 16px); overflow: auto; background: var(--bg); border: 1px solid var(--fg-35); padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+.cs-car { display: grid; grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 10px 6px; background: none; border: 0; border-top: 1px solid var(--fg-12); color: var(--fg); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.cs-car:hover:not(:disabled), .cs-car:focus-visible { background: var(--fg-06); }
+.cs-car:disabled { opacity: .4; cursor: default; }
+.cs-car span:not(.sw) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-driver { text-align: right; }
+.cs-driver.free { color: var(--fg-60); }
+
 /* ---------- feedback ---------- */
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--accent); color: var(--bg); padding: 14px 20px; font-weight: 700; opacity: 0; transition: all .3s; pointer-events: none; max-width: 90vw; z-index: 60; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }

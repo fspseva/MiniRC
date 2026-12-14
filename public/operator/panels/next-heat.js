@@ -3,6 +3,7 @@
 import { esc, carLabel, livery } from '/client.js';
 import { BANG } from '../ui.js';
 import { isLive } from '../ui.js';
+import { pickCar, closeSwap, SWAP_ICON } from '../car-swap.js';
 
 const HTML = `
   <div class="w-head">
@@ -98,11 +99,12 @@ export default {
     /** One row per car. Rebuilt when cars change; typed names are kept. */
     function buildEntries(cars) {
       const typed = readRows();
+      closeSwap();
       $('entries').innerHTML = cars.length ? cars.map((c) => `
         <div class="entry" data-car="${esc(c.id)}">
           <input type="checkbox" checked>
           <input class="driver" placeholder="Driver name" autocomplete="off" list="roster">
-          <div class="car ${c.tag ? '' : 'notag'}" title="${c.tag ? esc(c.name) : 'this car has no transponder yet'}"><span class="sw" style="background:${esc(livery(c.color, c.color2))}"></span>${c.tag ? '' : BANG}<span class="lbl">${esc(carLabel(c))}</span></div>
+          <div class="car ${c.tag ? '' : 'notag'}" title="${c.tag ? esc(c.name) : 'this car has no transponder yet'}"><span class="sw" style="background:${esc(livery(c.color, c.color2))}"></span>${c.tag ? '' : BANG}<span class="lbl">${esc(carLabel(c))}</span><button type="button" class="swap" title="swap car" aria-label="swap ${esc(carLabel(c))} with another car">${SWAP_ICON}</button></div>
         </div>`).join('') : '<div class="empty">Add cars below first.</div>';
       load(typed.length ? typed : null);
     }
@@ -144,6 +146,31 @@ export default {
         entries,
       };
     }
+
+    // ---------- swap: two cars exchange drivers (roster link, class and tick box go with them) ----------
+    function swapCars(a, b) {
+      const all = readRows();
+      for (const [car, other] of [[a, b], [b, a]]) {
+        const r = rows().find((x) => x.dataset.car === car);
+        const e = all.find((x) => x.car === other);
+        if (!r || !e) return;
+        r.querySelector('input[type=checkbox]').checked = e.on;
+        setRow(r, e.driver, e.reg, e.cls);
+      }
+      $('err').textContent = '';
+      save();
+    }
+    $('entries').addEventListener('click', (e) => {
+      const b = e.target.closest('button.swap'); if (!b) return;
+      const from = b.closest('.entry').dataset.car;
+      const inRow = new Map(readRows().map((r) => [r.car, r]));
+      const cars = (ctx.state?.cars ?? []).map((c) => {
+        const r = inRow.get(c.id);
+        return { id: c.id, label: carLabel(c), paint: livery(c.color, c.color2), tag: c.tag, driver: r?.driver.trim(), out: !r?.on };
+      });
+      const car = cars.find((c) => c.id === from);
+      pickCar(b, { title: `${car.driver || car.label}: swap with`, cars, from, done: (to) => swapCars(from, to) });
+    });
 
     // ---------- kept in the browser between visits ----------
     function save() {
@@ -190,6 +217,7 @@ export default {
     };
     $('b-reset').onclick = () => {
       // Only the setup: clears drivers and bumps the number. The current heat keeps going.
+      closeSwap();
       rows().forEach((r) => setRow(r, ''));
       const cur = ctx.state?.config?.heatName ?? $('heatName').value;
       const m = cur.match(/^(.*?)(\d+)$/);
