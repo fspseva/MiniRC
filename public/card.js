@@ -97,7 +97,7 @@ function drawLogo(ctx, im, x, y, maxW, maxH, align = 'left') {
 export const CARD = { W: 1080, H: 1920, SAFE_TOP: 250, SAFE_BOTTOM: 1580, SAFE_SIDE: 140 };
 
 /**
- * Driver image + the full heat result.
+ * Driver image + the full heat result. r = null: the image of the whole heat, with no driver marked.
  * r: the driver's result { id, driver, pos, laps, bestMs, gap, carName, carColor }
  * h: heat { name, tag (from its format, '' for a plain race), rankBy, finishedAt, results: [...every driver] }
  *    rankBy 'laps': the lap count is the headline and the highlighted column; otherwise the fastest lap is
@@ -120,10 +120,10 @@ export async function renderCard(r, h, club = {}, opts = {}) {
   ctx.fillStyle = C.noite; ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
 
-  const results = h.results?.length ? h.results : [r];
+  const results = h.results?.length ? h.results : r ? [r] : [];
   const total = results.length;
   const heatBest = Math.min(...results.map((x) => x.bestMs ?? Infinity));
-  const hadBest = r.bestMs != null && r.bestMs === heatBest;
+  const hadBest = r?.bestMs != null && r.bestMs === heatBest;
   const onLaps = h.rankBy === 'laps';
 
   // decoration in the bands Instagram covers: the waving flag from the big screen, fading out
@@ -164,7 +164,7 @@ export async function renderCard(r, h, club = {}, opts = {}) {
 
   // 3. badge, in the big-screen style: accent + shine. Heat ordered by laps: the driver's lap count (plus the
   // fastest lap, if theirs). Otherwise: fastest lap, only if it was theirs.
-  if (onLaps || hadBest) {
+  if (r && (onLaps || hadBest)) {
     blocks.push({
       h: 116,
       draw(y) {
@@ -197,7 +197,7 @@ export async function renderCard(r, h, club = {}, opts = {}) {
   const nBlocks = blocks.length + 1;
   const tableMax = AREA - fixed - MIN_GAP * (nBlocks - 1);
   const headH = 44;
-  const rowH = Math.max(52, Math.min(150, Math.floor((tableMax - headH) / total)));
+  const rowH = Math.max(52, Math.min(150, Math.floor((tableMax - headH) / Math.max(1, total))));
   const sc = Math.min(rowH / 120, 1.08);           // the row grows, the type only a little
   const R = W - P;                                  // right edge of the safe zone
   const cols = { pos: P + 6, bar: P + 66, name: P + 92, laps: R - 330, best: R - 136, gap: R - 6 };
@@ -215,7 +215,7 @@ export async function renderCard(r, h, club = {}, opts = {}) {
       ctx.textAlign = 'left';
       results.forEach((x, i) => {
         const ry = y + headH + i * rowH;
-        const me = x.id != null ? x.id === r.id : x.pos === r.pos;
+        const me = r != null && (x.id != null ? x.id === r.id : x.pos === r.pos);
         if (me) { ctx.fillStyle = C.areia16; ctx.fillRect(P, ry, IW, rowH); }
         ctx.fillStyle = C.papel12; ctx.fillRect(P, ry, IW, 1);
         const base = ry + rowH * 0.66;
@@ -258,7 +258,7 @@ export async function renderCard(r, h, club = {}, opts = {}) {
   // ---------- vertical distribution ----------
   const used = blocks.reduce((a, b) => a + b.h, 0);
   const free = AREA - used;
-  const gap = Math.max(MIN_GAP, Math.min(110, free / (blocks.length - 1)));
+  const gap = Math.max(MIN_GAP, Math.min(110, free / Math.max(1, blocks.length - 1)));
   const extra = Math.max(0, free - gap * (blocks.length - 1));
   let y = SAFE_TOP + PAD + extra / 2;
   for (const b of blocks) {

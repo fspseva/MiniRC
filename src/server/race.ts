@@ -20,7 +20,7 @@ export function cleanEntries(input: unknown): Entry[] {
   });
 }
 
-export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; hasTrack: () => boolean }) {
+export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; hasTrack: () => boolean; stored?: () => Promise<void> }) {
   const { engine, hub, storage, source, events, cars, log } = ctx;
   const pushState = () => hub.broadcast({ type: 'state', state: publicSnapshot(engine) }, 'public');
 
@@ -46,6 +46,7 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; ha
     try {
       const where = await storage.saveHeat(snap);
       log(`result saved to ${where}`);
+      await opts.stored?.();
     } catch (e) {
       log(`could not store the heat: ${(e as Error).message}`);
     }

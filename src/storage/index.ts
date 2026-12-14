@@ -14,11 +14,16 @@ import { LocalStorage } from './local.ts';
 export interface StoredResult {
   id: number; driver: string; carId: string; carName: string; carColor: string; carColor2: string | null;
   pos: number; laps: number; bestMs: number | null; totalMs: number | null; gap: unknown;
+  /** The class the driver raced in; null = none. */
+  className?: string | null;
 }
 export interface StoredHeat {
   id: number; name: string; kind: string; mode: string; finishedAt: string; bestMs: number | null;
   /** What ordered the heat ('laps' or 'bestLap'); null on heats stored before the setting existed. */
   rankBy?: string | null;
+  /** The heat's length: milliseconds (time mode) and laps (laps mode). */
+  durationMs?: number | null;
+  lapsToRun?: number | null;
   results: StoredResult[];
 }
 
@@ -40,6 +45,8 @@ export interface Storage {
 
   /** Stores a finished heat. Returns where it went, for the log. */
   saveHeat(snap: Snapshot): Promise<string>;
+  /** Keeps a results file of a finished heat (JSON, PDF). Returns where it went, for the log. */
+  writeResult(name: string, data: Buffer): Promise<string>;
   /** Heats finished on a day (YYYY-MM-DD, local time; default today), newest first. */
   heatsOfDay(day?: string): Promise<StoredHeat[]>;
 }

@@ -156,17 +156,39 @@ The server answers both, and greets operators on connect, with `dashboards` `{ l
 | `POST /api/settings` | body: any of `clubName`, `tagline`, `accent`, `render` (null = defaults), `logo` (data URL of a PNG/JPG/WebP/SVG, or null to remove). Answer `{ ok, settings }` or `400 { ok: false, error }` |
 | `GET /api/logo` | the logo image, or 404 |
 | `POST /api/drivers/import` | `{ csv }` (the file's text, up to 2 MB; LiveTime column names, `RegistrationNumber` required) → `{ ok, added, updated, unchanged, total, problems }`, or `400 { ok: false, error }` |
-| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, rankBy, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap }] }` (`label`, `tag`: from the heat's format) |
+| `GET /api/results` | `{ settings, heats }`: today's heats, newest first: `{ id, name, kind, label, tag, mode, rankBy, finishedAt, bestMs, results: [{ id, driver, carId, carName, carColor, carColor2, pos, laps, bestMs, totalMs, gap, className }] }` (`label`, `tag`: from the heat's format) |
 | `GET /api/operator` | public. `{ layout, layouts: [{ id, label }], modules, pin, urls }`: the default layout (`"layout"` in `minirc.config.json`), the layouts to pick from, the Operator modules (`[{ id, label, hint?, page?, widgets?: [{ id, label }] }]`, see `src/server/operator.ts`), whether an operator PIN is on, and this computer's addresses on the network |
+| `GET /api/results/file?heat=<id>&type=pdf\|json` | public. One of today's heats as a download: a one-page PDF, or the heat results file (below). `404` for a heat that isn't today's |
 | `POST /api/login` | public. `{ pin }` → `{ ok }` and a session cookie, or `401 { ok: false, error }` (5 wrong PINs a minute → wait) |
 | `POST /api/logout` | public. Forgets this browser's session |
 | `GET /api/diag` | diagnostics (system, source, HID devices, cars, last 80 log lines); the format may change |
 
-`GET /api/settings`, `GET /api/logo` and `GET /api/results` are public; every other route needs an operator.
+`GET /api/settings`, `GET /api/logo`, `GET /api/results` and `GET /api/results/file` are public; every other route needs an operator.
 
 Pages: `/` (home), `/screen`, `/login`, `/kiosk` (when the kiosk is on) are public; `/operator`
 (`?layout=<name>` picks a layout from `public/operator/layouts/`; `#<module>` opens a page), `/builder`,
 `/assembly` need an operator. Everything else under `public/` is served as a static file.
+
+## Heat results file
+
+When a heat finishes, its results are written to `data/results/` as `<date>-<time>-<name>-<id>.pdf` and
+`.json` (next to the full snapshot, `<ISO time>.json`). The same files can be downloaded from the Operator.
+
+```jsonc
+{
+  "format": "minirc.heat-results", "version": 1,          // the version changes if a field changes or goes
+  "club": { "name": "Mini RC", "tagline": "Racing" },
+  "heat": { "id": 1, "name": "Heat 1", "type": "qualify", "label": "Qualify", "mode": "time",
+            "orderedBy": "bestLap",                        // "laps" | "bestLap" | null
+            "durationMs": 300000, "lapsToRun": null,       // the one that doesn't apply to the mode is null
+            "finishedAt": "2026-12-13T11:26:27.812Z" },
+  "bestLap": { "driver": "Ana", "ms": 6235 },              // null if nobody completed a lap
+  "results": [                                             // in finishing order
+    { "pos": 1, "driver": "Ana", "class": "Mini-Z", "car": { "id": "2", "name": "Blue", "color": "#2F6FDF", "color2": null },
+      "laps": 12, "bestLapMs": 6235, "totalMs": 82100, "gap": { "kind": "leader" } }
+  ]
+}
+```
 
 ## Extensions
 

@@ -33,6 +33,7 @@ import { Http, json, readJson, refuse } from './server/http.ts';
 import { Events, type ServerContext } from './server/context.ts';
 import { loadCars, setupCars } from './server/cars.ts';
 import { setupRace } from './server/race.ts';
+import { setupResults } from './server/results.ts';
 import { setupTracks } from './server/tracks.ts';
 import { setupSettings } from './server/settings.ts';
 import { setupDrivers } from './server/drivers.ts';
@@ -119,8 +120,9 @@ for (const entry of Array.isArray(config.sinks) ? config.sinks : []) {
 }
 
 // ---------- modules (the order sets what a new screen receives first: state, settings, tracks, hello) ----------
-setupRace(ctx, { minLapMs: () => tracks.minLapMs(), hasTrack: () => tracks.active() !== null });
+setupRace(ctx, { minLapMs: () => tracks.minLapMs(), hasTrack: () => tracks.active() !== null, stored: () => results.writeFiles() });
 const { publicSettings } = await setupSettings(ctx);
+const results = setupResults(ctx, publicSettings);
 const tracks = await setupTracks(ctx);
 const fleet = setupCars(ctx);
 setupDiag(ctx, { sourceId: sourcePlugin.id, recentLog, lastTag: fleet.lastTag });
@@ -130,11 +132,6 @@ hub.onConnect((send) => send({
   formats: Object.values(formats).map((f) => ({ id: f.id, label: f.label, modes: f.modes, orders: f.orders })),
 }), 'public');
 await setupDrivers(ctx);
-http.route('GET /api/results', async (_req, res) => {
-  // label and tag come from the heat's format (an unknown one, e.g. from a removed plugin, shows its id)
-  const heats = (await storage.heatsOfDay()).map((h) => ({ ...h, label: FORMATS[h.kind]?.label ?? h.kind, tag: FORMATS[h.kind]?.tag ?? h.kind }));
-  json(res, 200, { settings: publicSettings(), heats });
-}, 'public');
 // Operator menu, widgets and layouts (server/operator.ts)
 await setupOperator(ctx, PUBLIC, access);
 // operator PIN: log in / out (public: it's how a screen becomes an operator)

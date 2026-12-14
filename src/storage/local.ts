@@ -2,7 +2,7 @@
 //   <name>.json      documents (cars, settings, tracks, extension data)
 //   logo.*           club logo
 //   minirc.db        finished heats and results (SQLite, see db.ts)
-//   results/*.json   one full snapshot per finished heat
+//   results/*        per finished heat: the full snapshot (.json), and its results as JSON and PDF
 
 import { readFile, writeFile, rename, unlink, mkdir } from 'node:fs/promises';
 import { join, basename } from 'node:path';
@@ -63,6 +63,13 @@ export class LocalStorage implements Storage {
       await writeFile(file, JSON.stringify(snap, null, 2));
     } catch (e) { errors.push(`results file: ${(e as Error).message}`); }
     if (errors.length) throw new Error(errors.join('; '));
+    return file;
+  }
+
+  async writeResult(name: string, data: Buffer) {
+    await mkdir(join(this.dir, 'results'), { recursive: true });
+    const file = join(this.dir, 'results', safeName(name));
+    await writeFile(file, data);
     return file;
   }
 
