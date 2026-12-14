@@ -47,7 +47,8 @@ export interface ServerContext {
   log(m: string): void;
   /** A heat is counting down or running: cars and transponders can't change. */
   isLive(): boolean;
-  maxCars: number;
+  maxCars: number;      // cars the fleet can hold
+  maxRacing: number;    // of those, how many can be in the race
   /** Operator menu items and dashboard widgets added by extensions (see operator.ts). */
   modules: OperatorModule[];
 }

@@ -25,7 +25,7 @@ async function start(options: Record<string, unknown> = {}, saved?: unknown) {
   const logs: string[] = [];
   const ctx = {
     config: { source: 'sim', httpPort: 0 }, engine: new RaceEngine([]), storage, source: null as any, cars: [], hub,
-    http: new Http(dir), events: new Events((m) => logs.push(m)), log: (m: string) => logs.push(m), isLive: () => false, maxCars: 10, modules: [],
+    http: new Http(dir), events: new Events((m) => logs.push(m)), log: (m: string) => logs.push(m), isLive: () => false, maxCars: 20, maxRacing: 10, modules: [],
   } satisfies ServerContext;
   assert.deepEqual(await setupExtensions(ctx, [{ id: 'kiosk', ...options }], { kiosk }), ['kiosk']);
   /** Runs a command like a screen would; returns what was replied to that screen. */

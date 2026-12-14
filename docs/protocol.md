@@ -45,7 +45,7 @@ Public messages: `access`, `state`, `lap`, `inferred`, `tracks`, `settings`, `re
 
 | type | when | fields |
 |---|---|---|
-| `hello` | on connect | `protocol` (1), `source` (name of the timing source, e.g. `"simulator"`), `registering` (carId or null), `lastTag` (see `tag`, or null), `maxCars`, `formats`: the race formats on offer, `[{ id, label, modes: ["time", "laps"], orders: ["laps", "bestLap"] }]` (`orders`: what a heat can be ordered by, the club's default first; left out if the format has only one order) |
+| `hello` | on connect | `protocol` (1), `source` (name of the timing source, e.g. `"simulator"`), `registering` (carId or null), `lastTag` (see `tag`, or null), `maxCars` (fleet size limit), `maxRacing` (cars that can be in the race), `formats`: the race formats on offer, `[{ id, label, modes: ["time", "laps"], orders: ["laps", "bestLap"] }]` (`orders`: what a heat can be ordered by, the club's default first; left out if the format has only one order) |
 | `state` | on every change; every 100 ms while a heat is live | `state`: Snapshot (below) |
 | `lap` | a car completed a lap | `lap`: `{ carId, driver, lap, lapMs, personalBest, raceBest, finished }` |
 | `inferred` | missed laps were inferred for a car | `carId`, `driver`, `count` |
@@ -123,6 +123,7 @@ driver. `state` never includes them. The same `driverId` twice in a heat is refu
 | type | fields |
 |---|---|
 | `addCar` | `name?`, `color?` (`#RRGGBB`), `className?` |
+| `setRacing` | `carIds`, `racing` (boolean): in or out of the race, all or none; cars carry `racing: false` when out |
 | `editCar` | `carId`, `name?`, `color?`, `color2?` (second livery colour; `null` = one colour), `className?` (racing class; `''` = none) |
 | `removeCar` | `carId` |
 | `register` | `carId` (the next transponder read goes to this car) |

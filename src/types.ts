@@ -43,6 +43,8 @@ export interface Car {
   color: string;  // identification colour on screen
   /** Second livery colour, for two-colour cars (shown cut horizontally: top half, bottom half). */
   color2?: string | null;
+  /** false = left out of racing (not offered for heats). Missing = in. */
+  racing?: boolean;
   /** Racing class ("Mini-Z", "Stock"…); cars of one class race together by default. */
   className?: string;
 }

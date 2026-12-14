@@ -63,6 +63,8 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; ha
     // the minimum lap always comes from the active track (Track settings), never from the client
     const cfg: RaceConfig = { ...defaultConfig(), ...msg.config, minLapMs: opts.minLapMs() };
     cfg.entries = cleanEntries(cfg.entries);
+    const out = cfg.entries.find((e) => cars.find((c) => c.id === e.carId)?.racing === false);
+    if (out) throw new Error(`Car ${out.carId} is not in the race. Tick it on the Cars page.`);
     engine.configure(cfg);
   });
   hub.command('start', () => {
@@ -79,8 +81,8 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; ha
   hub.command('nextHeat', (msg) => {
     const n = msg.next;
     const entries = Array.isArray(n?.entries) ? n.entries
-      .filter((e: any) => e && typeof e.driver === 'string' && e.driver.trim() && cars.some((c) => c.id === String(e.carId)))
-      .slice(0, ctx.maxCars)
+      .filter((e: any) => e && typeof e.driver === 'string' && e.driver.trim() && cars.some((c) => c.id === String(e.carId) && c.racing !== false))
+      .slice(0, ctx.maxRacing)
       .map((e: any) => {
         const carId = String(e.carId);
         const className = (typeof e.className === 'string' && e.className.slice(0, 40)) || cars.find((c) => c.id === carId)!.className;

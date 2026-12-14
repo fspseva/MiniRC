@@ -67,7 +67,8 @@ export function setupCars(ctx: ServerContext) {
     const name = typeof msg.name === 'string' && msg.name.trim() ? msg.name.trim().slice(0, 30) : `Car ${id}`;
     const color = HEX.test(msg.color) ? msg.color : PALETTE[(Number(id) - 1) % PALETTE.length];
     const className = typeof msg.className === 'string' ? cleanClass(msg.className) : '';
-    cars.push({ id, tag: '', name, color, ...(className && { className }) });
+    const full = cars.filter((c) => c.racing !== false).length >= ctx.maxRacing;
+    cars.push({ id, tag: '', name, color, ...(className && { className }), ...(full && { racing: false }) });
     log(`car ${id} (${name}) added`);
     carsChanged();
   });
@@ -98,6 +99,24 @@ export function setupCars(ctx: ServerContext) {
       const className = cleanClass(msg.className);
       if (className) car.className = className;
       else delete car.className;
+    }
+    carsChanged();
+  });
+  /** Puts cars in or takes them out of the race: one car, or a whole class at once (all or none). */
+  hub.command('setRacing', (msg) => {
+    notLive('change which cars race');
+    const chosen = (Array.isArray(msg.carIds) ? msg.carIds : []).map(findCar);
+    const racing = msg.racing === true;
+    if (racing) {
+      const total = cars.filter((c) => c.racing !== false || chosen.includes(c)).length;
+      if (total > ctx.maxRacing) throw new Error(`Up to ${ctx.maxRacing} cars can race. Untick others first.`);
+    } else if (engine.phase === 'grid') {
+      const onGrid = chosen.find((c) => engine.config?.entries.some((e) => e.carId === c.id));
+      if (onGrid) throw new Error(`Car ${onGrid.id} is on the grid. Abort the heat first.`);
+    }
+    for (const car of chosen) {
+      if (racing) delete car.racing;
+      else car.racing = false;
     }
     carsChanged();
   });

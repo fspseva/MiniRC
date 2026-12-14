@@ -25,7 +25,7 @@ export default {
 
     /** One driver per car of the class racing (Next heat) that can count laps; all of them if none has a transponder yet. */
     const seats = () => {
-      const groups = groupByClass(ctx.state?.cars ?? []);
+      const groups = groupByClass((ctx.state?.cars ?? []).filter((c) => c.racing !== false));
       const cars = (groups.find((g) => g.key === ctx.carClass) ?? groups[0])?.cars ?? [];
       return cars.filter((c) => c.tag).length || cars.length;
     };

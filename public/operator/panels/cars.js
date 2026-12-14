@@ -21,7 +21,8 @@ export default {
     const $ = (id) => el.querySelector(`#${id}`);
     let registering = null;
     let justRegistered = null;
-    let maxCars = 10;
+    let maxCars = 20;
+    let maxRacing = 10;
     let carsKey = '';
     let rosterClasses = [];
 
@@ -35,7 +36,8 @@ export default {
       const state = ctx.state;
       if (!state) return;
       const busy = isLive(state);
-      $('car-count').textContent = state.cars.length;
+      const racing = state.cars.filter((c) => c.racing !== false).length;
+      $('car-count').textContent = `${state.cars.length}, ${racing} of ${maxRacing} in the race`;
       $('b-addcar').disabled = busy || state.cars.length >= maxCars;
       $('b-addcar').title = state.cars.length >= maxCars ? `up to ${maxCars} cars` : '';
       renderClassList();
@@ -48,6 +50,7 @@ export default {
         const cls = waiting ? 'waiting' : justRegistered === c.id ? 'done' : '';
         return `
         <div class="carrow ${cls}" data-car="${esc(c.id)}">
+          <input type="checkbox" class="race" ${c.racing !== false ? 'checked' : ''} ${busy || (c.racing === false && racing >= maxRacing) ? 'disabled' : ''} title="${c.racing === false && racing >= maxRacing ? `${maxRacing} cars are already in the race` : 'in the race'}" aria-label="car ${esc(c.id)} in the race">
           <div class="livery">
             <button type="button" class="lv-sw" data-pick="color" title="car colour" aria-label="car ${esc(c.id)} colour"><span style="background:${esc(c.color)}"></span></button>
             <button type="button" class="lv-sw" data-pick="color2" title="${c.color2 ? 'second colour' : 'second colour: none (click to add one for a two-colour livery)'}" aria-label="car ${esc(c.id)} second colour"><span ${c.color2 ? `style="background:${esc(c.color2)}"` : 'class="none"'}></span></button>
@@ -64,9 +67,19 @@ export default {
           <div class="tag ${c.tag ? '' : 'none'}">${c.tag ? `transponder ${esc(c.tag)}` : `${BANG}no transponder`}</div>
         </div>`;
       };
+      // a class is ticked as a whole, so only when all of it fits
+      const heading = (g) => {
+        const inRace = g.cars.filter((c) => c.racing !== false).length;
+        const full = racing + g.cars.length - inRace > maxRacing;
+        return `<h3 class="class-h"><label><input type="checkbox" data-class="${esc(g.key)}" ${inRace === g.cars.length ? 'checked' : ''} ${busy || full ? 'disabled' : ''} title="${full ? `doesn't fit: up to ${maxRacing} cars race` : 'whole class in the race'}">${esc(g.name || 'No class')}</label> <span class="sub">${inRace} of ${g.cars.length}</span></h3>`;
+      };
       $('cars').innerHTML = state.cars.length ? groups.map((g) => `
-        ${titled ? `<h3 class="class-h">${esc(g.name || 'No class')} <span class="sub">${g.cars.length}</span></h3>` : ''}
+        ${titled ? heading(g) : ''}
         ${g.cars.map(row).join('')}`).join('') : '<div class="empty">No cars yet. Add one, then register its transponder.</div>';
+      for (const box of $('cars').querySelectorAll('input[data-class]')) {
+        const g = groups.find((x) => x.key === box.dataset.class);
+        box.indeterminate = !box.checked && g.cars.some((c) => c.racing !== false);
+      }
       justRegistered = null;
     }
 
@@ -90,6 +103,13 @@ export default {
       }
     });
     $('cars').addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.type === 'checkbox') {
+        const carIds = t.dataset.class === undefined ? [t.closest('.carrow').dataset.car]
+          : groupByClass(ctx.state.cars).find((g) => g.key === t.dataset.class).cars.map((c) => c.id);
+        ctx.send({ type: 'setRacing', carIds, racing: t.checked });
+        return;
+      }
       const row = e.target.closest('.carrow'); if (!row) return;
       // no blur here: Tab from the name must land in the class box (Enter blurs, below)
       if (e.target.type === 'text') ctx.send({ type: 'editCar', carId: row.dataset.car, [e.target.dataset.f]: e.target.value });
@@ -112,6 +132,7 @@ export default {
 
     ctx.on('hello', (h) => {
       maxCars = h.maxCars ?? maxCars;
+      maxRacing = h.maxRacing ?? maxRacing;
       registering = h.registering;
       if (h.lastTag) showTag(h.lastTag);
       renderCars();

@@ -16,8 +16,9 @@ function distance(a, b) {
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 }
 
-/** Cars that can be raced: those with a transponder, or all of them if none has one yet. */
-export function seatsOf(cars) {
+/** Cars that can be raced: of those in the race, the ones with a transponder, or all if none has one yet. */
+export function seatsOf(fleet) {
+  const cars = fleet.filter((c) => c.racing !== false);
   const tagged = cars.filter((c) => c.tag);
   return tagged.length ? tagged : cars;
 }

@@ -95,7 +95,7 @@ const access = new Access(config.operatorPin);
 http.levelOf = (req) => access.levelOf(req);
 if (config.operatorPin !== undefined && !access.protected) log('config: operatorPin must be 4 to 12 digits; no PIN is set');
 const ctx: ServerContext = {
-  config, engine, storage, source, cars, hub, http, log, maxCars: 10, modules: [],
+  config, engine, storage, source, cars, hub, http, log, maxCars: 20, maxRacing: 10, modules: [],
   events: new Events(log),
   isLive: () => engine.phase === 'countdown' || engine.phase === 'running' || engine.phase === 'finishing',
 };
@@ -126,7 +126,7 @@ const fleet = setupCars(ctx);
 setupDiag(ctx, { sourceId: sourcePlugin.id, recentLog, lastTag: fleet.lastTag });
 
 hub.onConnect((send) => send({
-  type: 'hello', protocol: PROTOCOL, source: source.name, registering: fleet.registering(), lastTag: fleet.lastTag(), maxCars: ctx.maxCars,
+  type: 'hello', protocol: PROTOCOL, source: source.name, registering: fleet.registering(), lastTag: fleet.lastTag(), maxCars: ctx.maxCars, maxRacing: ctx.maxRacing,
   formats: Object.values(formats).map((f) => ({ id: f.id, label: f.label, modes: f.modes, orders: f.orders })),
 }), 'public');
 await setupDrivers(ctx);

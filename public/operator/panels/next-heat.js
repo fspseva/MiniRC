@@ -131,7 +131,7 @@ export default {
         </div>`;
       $('entries').innerHTML = cars.length ? groups.map((g) => `
         ${titled ? `<h3 class="class-h">${esc(g.name || 'No class')}</h3>` : ''}
-        ${g.cars.map(row).join('')}`).join('') : '<div class="empty">Add cars below first.</div>';
+        ${g.cars.map(row).join('')}`).join('') : '<div class="empty">No cars in the race. Add or tick cars on the Cars page.</div>';
       load(typed.length ? typed : null);
       // a car's class was set or changed: back to one class ticked (cars added or removed don't count)
       const classOf = Object.fromEntries(cars.map((c) => [c.id, classKey(c.className)]));
@@ -199,7 +199,7 @@ export default {
       const b = e.target.closest('button.swap'); if (!b) return;
       const from = b.closest('.entry').dataset.car;
       const inRow = new Map(readRows().map((r) => [r.car, r]));
-      const cars = (ctx.state?.cars ?? []).map((c) => {
+      const cars = (ctx.state?.cars ?? []).filter((c) => c.racing !== false).map((c) => {
         const r = inRow.get(c.id);
         return { id: c.id, label: carLabel(c), paint: livery(c.color, c.color2), tag: c.tag, driver: r?.driver.trim(), out: !r?.on };
       });
@@ -238,10 +238,9 @@ export default {
     const sendNext = () => ctx.send({ type: 'nextHeat', next: { heatName: $('heatName').value.trim(), entries: chosen() } }, { quiet: true });
 
     $('b-fill').onclick = () => {
-      rows().filter((r) => inClass(r.dataset.car)).forEach((r, i) => {
-        tick(r, true);
-        setRow(r, TEST_NAMES[i] ?? `Driver ${i + 1}`);
-      });
+      // only the ticked rows, whatever their class; the ticks stay as they are
+      rows().filter((r) => r.querySelector('input[type=checkbox]').checked)
+        .forEach((r, i) => setRow(r, TEST_NAMES[i] ?? `Driver ${i + 1}`));
       save();
     };
     $('b-grid').onclick = () => {
@@ -275,7 +274,7 @@ export default {
         setTimeout(() => $('b-reset').click(), 0); // the form becomes the next heat
       }
       const key = JSON.stringify(s.cars);
-      if (key !== carsKey) { carsKey = key; buildEntries(s.cars); }
+      if (key !== carsKey) { carsKey = key; buildEntries(s.cars.filter((c) => c.racing !== false)); }
       // the form stays free during a race; it just can't be sent to the grid
       $('b-grid').disabled = isLive(s);
       $('b-grid').title = isLive(s) ? 'wait for the current heat to finish' : '';
