@@ -2,7 +2,8 @@
 
 import { esc, carLabel, livery } from '/client.js';
 import { toast } from '../ui.js';
-import { planHeats, moveDriver, canMove, seatsOf } from '../heat-plan.js';
+import { planHeats, moveDriver, canMove } from '../heat-plan.js';
+import { classKey } from '../../classes.js';
 
 const SHOWN = 4;
 const CSS = `
@@ -52,7 +53,7 @@ export default {
       }
       $('list').innerHTML = warn + plan.slice(0, shownHeats).map((h, i) => {
         const isQueued = queued.length === h.racers.length && h.racers.every((r) => queued.includes(r.label));
-        return `<div class="heat-h"><small>${i === 0 ? 'Up next' : `Then, ${i + 1}`}${classes.size > 1 ? `, ${esc(h.className || 'no class')}` : ''}</small>
+        return `<div class="heat-h"><small>${i === 0 ? 'Up next' : `Then, ${i + 1}`}${classes.size > 1 ? `, ${esc(h.className || 'no class')}` : ''}${classKey(h.carClass) && classKey(h.carClass) !== classKey(h.className) ? ` (${esc(h.carClass)} cars)` : ''}</small>
             <button class="btn sm ${i === 0 && !isQueued ? 'primary' : ''}" data-i="${i}" ${isQueued ? 'disabled' : ''}>${isQueued ? 'In Next heat' : 'Put in Next heat'}</button></div>
           ${h.racers.map((r) => {
             const car = cars.find((c) => c.id === r.carId);
@@ -66,7 +67,7 @@ export default {
     $('list').addEventListener('click', (e) => {
       const m = e.target.closest('button[data-dir]');
       if (m) {
-        const heats = moveDriver(plan, Number(m.dataset.heat), m.dataset.reg, Number(m.dataset.dir), seatsOf(ctx.state?.cars ?? []).length);
+        const heats = moveDriver(plan, Number(m.dataset.heat), m.dataset.reg, Number(m.dataset.dir));
         if (heats) ctx.send({ type: 'drivers.arrange', heats });
         return;
       }

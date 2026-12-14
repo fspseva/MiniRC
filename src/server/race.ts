@@ -81,7 +81,11 @@ export function setupRace(ctx: ServerContext, opts: { minLapMs: () => number; ha
     const entries = Array.isArray(n?.entries) ? n.entries
       .filter((e: any) => e && typeof e.driver === 'string' && e.driver.trim() && cars.some((c) => c.id === String(e.carId)))
       .slice(0, ctx.maxCars)
-      .map((e: any) => ({ carId: String(e.carId), driver: e.driver.trim().slice(0, 60) })) : [];
+      .map((e: any) => {
+        const carId = String(e.carId);
+        const className = (typeof e.className === 'string' && e.className.slice(0, 40)) || cars.find((c) => c.id === carId)!.className;
+        return { carId, driver: e.driver.trim().slice(0, 60), ...(className && { className }) };
+      }) : [];
     engine.nextHeat = entries.length ? { heatName: String(n.heatName ?? '').slice(0, 40), entries } : null;
     pushState();
   });

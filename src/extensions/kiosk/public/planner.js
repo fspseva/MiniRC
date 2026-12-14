@@ -2,6 +2,7 @@
 
 import { esc } from '/client.js';
 import { toast } from '/operator/ui.js';
+import { groupByClass } from '/classes.js';
 
 const CSS = `
   .kp ol { list-style: none; margin: 0 0 4px; }
@@ -22,9 +23,10 @@ export default {
     const $ = (id) => el.querySelector(`#${id}`);
     let people = [];
 
-    /** One driver per car that can count laps (has a transponder); all cars if none has one yet. */
+    /** One driver per car of the class racing (Next heat) that can count laps; all of them if none has a transponder yet. */
     const seats = () => {
-      const cars = ctx.state?.cars ?? [];
+      const groups = groupByClass(ctx.state?.cars ?? []);
+      const cars = (groups.find((g) => g.key === ctx.carClass) ?? groups[0])?.cars ?? [];
       return cars.filter((c) => c.tag).length || cars.length;
     };
     const waiting = () => people.filter((p) => p.status === 'waiting').sort((a, b) => a.joinedAt - b.joinedAt);
@@ -50,6 +52,7 @@ export default {
 
     ctx.on('kiosk.queue', (m) => { people = m.people; render(); });
     ctx.on('state', render);
+    ctx.on('next-heat.class', render);
     render();
   },
 };

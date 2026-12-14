@@ -43,6 +43,8 @@ export interface Car {
   color: string;  // identification colour on screen
   /** Second livery colour, for two-colour cars (shown cut horizontally: top half, bottom half). */
   color2?: string | null;
+  /** Racing class ("Mini-Z", "Stock"…); cars of one class race together by default. */
+  className?: string;
 }
 
 /** A driver in a heat, assigned to a car. */
@@ -91,6 +93,8 @@ export interface Standing {
   carName: string;
   color: string;
   color2: string | null;
+  /** The driver's class: the roster class the heat counts for, else their car's. */
+  className?: string;
   laps: number;
   lastLapMs: number | null;
   bestLapMs: number | null;
@@ -124,7 +128,7 @@ export interface Snapshot {
 
 export interface NextHeat {
   heatName: string;
-  entries: { carId: string; driver: string }[];
+  entries: { carId: string; driver: string; className?: string }[];
 }
 
 export interface LapEvent {

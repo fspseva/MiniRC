@@ -62,10 +62,12 @@
   .bs-view.on .bs-label { background: var(--accent); color: var(--bg); }
 
   /* cars and transponders */
-  .carrow { display: grid; grid-template-columns: auto 48px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px 0; border-top: 1px solid var(--fg-12); }
+  .carrow { display: grid; grid-template-columns: auto 48px minmax(0, 1fr) minmax(0, .7fr) auto; column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px 0; border-top: 1px solid var(--fg-12); }
   .carrow .cid { font-size: 12px; letter-spacing: 0.12em; color: var(--fg-60); white-space: nowrap; }
   .carrow input.nm { padding: 8px 10px; font-size: 15px; font-weight: 700; min-width: 0; }
-  .carrow .tag { grid-column: 3 / 5; grid-row: 2; }
+  .carrow .tag { grid-column: 3 / 6; grid-row: 2; }
+  .carrow input.cl { padding: 8px 10px; font-size: 14px; min-width: 0; }
+  .class-h { margin: 18px 0 6px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
   .carrow input[type=color] { width: 40px; height: 40px; padding: 2px; border: 1px solid var(--fg-12); background: none; cursor: pointer; }
   /* livery: the colour and the second colour (a "/" when there's none); each opens the colour picker */
   .livery { display: flex; align-items: center; gap: 4px; }

@@ -372,6 +372,7 @@ export class RaceEngine extends EventEmitter {
       const r = views.get(v)!;
       const laps = v.laps;
       const times = this.lapTimes(r);
+      const className = r.entry.className || r.car.className;
       const gap: Standing['gap'] = i === 0 ? { kind: 'leader' } : format.gap(v, leader, this.config?.rankBy);
       return {
         pos: i + 1,
@@ -380,6 +381,7 @@ export class RaceEngine extends EventEmitter {
         carName: r.car.name,
         color: r.car.color,
         color2: r.car.color2 ?? null,
+        ...(className && { className }),
         laps,
         lastLapMs: times.at(-1) ?? null,
         bestLapMs: this.bestLap(r),

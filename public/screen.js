@@ -39,6 +39,8 @@ function fitWordmark() {
   while (size > 80 && (el.scrollWidth > 1728 || el.offsetHeight > 820)) { size -= 10; el.style.fontSize = `${size}px`; }
 }
 const flagPal = () => undefined;
+/** The driver's class, as a tag in front of their car. */
+const clsTag = (name) => (name ? `<span class="cls">${esc(name)}</span>` : '');
 
 // ---------- connection ----------
 const api = connect({
@@ -141,8 +143,10 @@ function renderNext(scr) {
   if (key === nextShown) return;
   nextShown = key;
   const color = (id) => { const c = state.cars.find((x) => x.id === id); return c ? livery(c.color, c.color2) : 'var(--fg-35)'; };
-  el.innerHTML = `<div class="k">Next<b>${esc(n.heatName)}</b></div>
-    <div class="who">${n.entries.map((e) => `<span class="p"><i style="background:${esc(color(e.carId))}"></i>${esc(displayName(e.driver).split(' ')[0])}</span>`).join('')}</div>`;
+  // one class for the whole heat is said once, under the heat name; a mixed heat says it per driver
+  const one = n.entries.every((e) => e.className === n.entries[0].className) ? n.entries[0].className : null;
+  el.innerHTML = `<div class="k">Next<b>${esc(n.heatName)}${one ? `, ${esc(one)}` : ''}</b></div>
+    <div class="who">${n.entries.map((e) => `<span class="p"><i style="background:${esc(color(e.carId))}"></i>${esc(displayName(e.driver).split(' ')[0])}${one ? '' : clsTag(e.className)}</span>`).join('')}</div>`;
 }
 
 // ---------- GRID ----------
@@ -156,7 +160,7 @@ function renderGrid() {
   $('grid-list').innerHTML = state.standings.map((s) => `
     <div class="grid-item">
       <div class="bar" style="background:${esc(livery(s.color, s.color2))}"></div>
-      <div><div class="who">${esc(displayName(s.driver))}</div><div class="car">${esc(carLabel({ id: s.carId, name: s.carName }))}</div></div>
+      <div><div class="who">${esc(displayName(s.driver))}</div><div class="car">${clsTag(s.className)}${esc(carLabel({ id: s.carId, name: s.carName }))}</div></div>
     </div>`).join('');
 }
 
@@ -253,7 +257,7 @@ function renderLive() {
     el.querySelector('.bar').style.background = livery(s.color, s.color2);
     el.querySelector('.name').textContent = displayName(s.driver);
     el.querySelector('.name').style.fontSize = `${76 * scale}px`;
-    el.querySelector('.car').textContent = `${s.carName}`;
+    el.querySelector('.car').innerHTML = `${clsTag(s.className)}${esc(s.carName)}`;
     el.querySelector('.laps').textContent = s.laps;
     el.querySelector('.laps').style.fontSize = `${96 * scale}px`;
     el.querySelector('.gap').innerHTML = s.started
@@ -362,7 +366,7 @@ function renderPodium(instant) {
     return `
       <div class="step p${s.pos}" data-place="${s.pos}">
         <div class="who">${esc(displayName(s.driver)).replace(' ', '<br>')}</div>
-        <div class="car">${esc(s.carName)}</div>
+        <div class="car">${clsTag(s.className)}${esc(s.carName)}</div>
         <div class="block" style="--c1:${esc(s.color)};--c2:${esc(s.color2 || s.color)}">
           ${isBest ? '<div class="shine"></div>' : ''}
           <div class="place">${s.pos}</div>

@@ -1,6 +1,7 @@
 // Cars & transponders: the fleet, colours and names, registering a transponder, last tag read.
 
 import { esc, carLabel } from '/client.js';
+import { groupByClass } from '../../classes.js';
 import { isLive, confirmTwice, BANG } from '../ui.js';
 import { pickColor } from '../color-pick.js';
 
@@ -9,6 +10,7 @@ const HTML = `
     <h2>Cars &amp; transponders <span class="sub" id="car-count">0</span></h2>
     <button class="btn sm" id="b-addcar">+ Add car</button>
   </div>
+  <datalist id="car-classes"></datalist>
   <div id="cars"></div>
   <div class="lasttag" id="lasttag">No transponder read yet.</div>`;
 
@@ -21,6 +23,13 @@ export default {
     let justRegistered = null;
     let maxCars = 10;
     let carsKey = '';
+    let rosterClasses = [];
+
+    /** Class names to pick from: the fleet's and the imported drivers'. */
+    function renderClassList() {
+      const names = [...(ctx.state?.cars ?? []).map((c) => c.className), ...rosterClasses].filter(Boolean);
+      $('car-classes').innerHTML = [...new Set(names)].sort().map((n) => `<option value="${esc(n)}"></option>`).join('');
+    }
 
     function renderCars() {
       const state = ctx.state;
@@ -29,9 +38,12 @@ export default {
       $('car-count').textContent = state.cars.length;
       $('b-addcar').disabled = busy || state.cars.length >= maxCars;
       $('b-addcar').title = state.cars.length >= maxCars ? `up to ${maxCars} cars` : '';
+      renderClassList();
       // don't redraw while the operator is typing a car name
       if (document.activeElement?.closest?.('#cars input[type=text]')) return;
-      $('cars').innerHTML = state.cars.length ? state.cars.map((c) => {
+      const groups = groupByClass(state.cars);
+      const titled = groups.some((g) => g.key);   // no headings until a car has a class
+      const row = (c) => {
         const waiting = registering === c.id;
         const cls = waiting ? 'waiting' : justRegistered === c.id ? 'done' : '';
         return `
@@ -41,7 +53,8 @@ export default {
             <button type="button" class="lv-sw" data-pick="color2" title="${c.color2 ? 'second colour' : 'second colour: none (click to add one for a two-colour livery)'}" aria-label="car ${esc(c.id)} second colour"><span ${c.color2 ? `style="background:${esc(c.color2)}"` : 'class="none"'}></span></button>
           </div>
           <b class="cid">CAR ${esc(c.id)}</b>
-          <input class="nm" type="text" value="${esc(c.name)}" maxlength="30" aria-label="car name">
+          <input class="nm" type="text" data-f="name" value="${esc(c.name)}" maxlength="30" aria-label="car name">
+          <input class="cl" type="text" data-f="className" value="${esc(c.className ?? '')}" maxlength="40" list="car-classes" placeholder="Class" aria-label="car ${esc(c.id)} class (optional)">
           <div class="acts">
             ${waiting
               ? '<button class="btn sm" data-cancel>Cancel</button>'
@@ -50,7 +63,10 @@ export default {
           </div>
           <div class="tag ${c.tag ? '' : 'none'}">${c.tag ? `transponder ${esc(c.tag)}` : `${BANG}no transponder`}</div>
         </div>`;
-      }).join('') : '<div class="empty">No cars yet. Add one, then register its transponder.</div>';
+      };
+      $('cars').innerHTML = state.cars.length ? groups.map((g) => `
+        ${titled ? `<h3 class="class-h">${esc(g.name || 'No class')} <span class="sub">${g.cars.length}</span></h3>` : ''}
+        ${g.cars.map(row).join('')}`).join('') : '<div class="empty">No cars yet. Add one, then register its transponder.</div>';
       justRegistered = null;
     }
 
@@ -75,7 +91,8 @@ export default {
     });
     $('cars').addEventListener('change', (e) => {
       const row = e.target.closest('.carrow'); if (!row) return;
-      if (e.target.type === 'text') { ctx.send({ type: 'editCar', carId: row.dataset.car, name: e.target.value }); e.target.blur(); }
+      // no blur here: Tab from the name must land in the class box (Enter blurs, below)
+      if (e.target.type === 'text') ctx.send({ type: 'editCar', carId: row.dataset.car, [e.target.dataset.f]: e.target.value });
     });
     $('cars').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.type === 'text') e.target.blur(); });
     $('cars').addEventListener('focusout', () => setTimeout(renderCars, 0));
@@ -106,5 +123,6 @@ export default {
     ctx.on('registering', (m) => { registering = m.carId; renderCars(); });
     ctx.on('registered', (m) => { registering = null; justRegistered = m.carId; renderCars(); });
     ctx.on('tag', showTag);
+    ctx.on('drivers', (m) => { rosterClasses = m.drivers.flatMap((d) => d.classes.map((c) => c.name)); renderClassList(); });
   },
 };

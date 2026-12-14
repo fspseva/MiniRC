@@ -47,23 +47,38 @@ test('moving a driver later or earlier; a full heat swaps one back', () => {
   const plan = planHeats({ drivers: ten, cars });
   const show = (pinned: any) => planHeats({ drivers: ten, cars, pinned }).map(regs);
   // there is room in heat 2, so d0 just joins it
-  assert.deepEqual(show(moveDriver(plan, 0, 'd0', 1, 4)), [['d1', 'd2', 'd3'], ['d0', 'd4', 'd5', 'd6'], ['d7', 'd8', 'd9']]);
+  assert.deepEqual(show(moveDriver(plan, 0, 'd0', 1)), [['d1', 'd2', 'd3'], ['d0', 'd4', 'd5', 'd6'], ['d7', 'd8', 'd9']]);
   // heat 1 is full: its least due driver takes d4's place
-  assert.deepEqual(show(moveDriver(plan, 1, 'd4', -1, 4)), [['d0', 'd1', 'd2', 'd4'], ['d3', 'd5', 'd6'], ['d7', 'd8', 'd9']]);
+  assert.deepEqual(show(moveDriver(plan, 1, 'd4', -1)), [['d0', 'd1', 'd2', 'd4'], ['d3', 'd5', 'd6'], ['d7', 'd8', 'd9']]);
   assert.equal(canMove(plan, 0, -1), false);
-  assert.equal(moveDriver(plan, 0, 'd0', -1, 4), null);
+  assert.equal(moveDriver(plan, 0, 'd0', -1), null);
   // past the last heat: a heat of their own
-  assert.deepEqual(show(moveDriver(plan, 2, 'd9', 1, 4)).slice(2), [['d7', 'd8'], ['d9']]);
+  assert.deepEqual(show(moveDriver(plan, 2, 'd9', 1)).slice(2), [['d7', 'd8'], ['d9']]);
 });
 
 test('moves stay within the class, and a raced or absent driver drops out of a pinned heat', () => {
   const mixed = [driver('a'), driver('b', 'Mod'), driver('c'), driver('d'), driver('e'), driver('f')];
   const two = cars.slice(0, 2);
   const plan = planHeats({ drivers: mixed, cars: two });
-  const moved = moveDriver(plan, 0, 'a', 1, 2)!;
+  const moved = moveDriver(plan, 0, 'a', 1)!;
   assert.ok(moved.every((h: any) => new Set(h.map((s: any) => s.className)).size === 1));
   const pinned = [[{ reg: 'd0', className: 'Stock' }, { reg: 'd9', className: 'Stock' }, { reg: 'gone', className: 'Stock' }]];
   assert.deepEqual(regs(planHeats({ drivers: ten, cars, pinned })[0]), ['d0', 'd9']);
   const current = [{ reg: 'd0', className: 'Stock' }];
   assert.deepEqual(regs(planHeats({ drivers: ten, cars, pinned, current })[0]), ['d9']);
+});
+
+const classed = (id: string, className?: string) => ({ ...car(id, '#FFFFFF'), className });
+
+test('a heat only gets the cars of its class, whatever the case of the name', () => {
+  const fleet = [classed('1', 'Mini-Z'), classed('2', 'Mini-Z'), classed('3', 'Drift'), classed('4')];
+  const heats = planHeats({ drivers: [driver('a', 'mini-z'), driver('b', 'mini-z'), driver('c', 'mini-z'), driver('d', 'Drift')], cars: fleet });
+  assert.deepEqual(heats.map((h: any) => [h.carClass, h.racers.map((r: any) => r.carId)]),
+    [['Mini-Z', ['1', '2']], ['Mini-Z', ['1']], ['Drift', ['3']]]);
+});
+
+test('a driver class no car has: the cars without a class, else the biggest class', () => {
+  const ids = (fleet: any[]) => planHeats({ drivers: [driver('a'), driver('b'), driver('c')], cars: fleet })[0].racers.map((r: any) => r.carId);
+  assert.deepEqual(ids([classed('1', 'Drift'), classed('2'), classed('3')]), ['2', '3']);
+  assert.deepEqual(ids([classed('1', 'Drift'), classed('2', 'GT'), classed('3', 'GT')]), ['2', '3']);
 });

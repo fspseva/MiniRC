@@ -7,6 +7,7 @@ import { publicSnapshot } from './public-state.ts';
 
 export const PALETTE = ['#E5484D', '#2F6FDF', '#E8B923', '#3FB27F', '#A855F7', '#F97316', '#14B8A6', '#EC4899', '#F2EEE6', '#84CC16'];
 export const HEX = /^#[0-9a-f]{6}$/i;
+const cleanClass = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 40);
 
 /** Loads the fleet; the first time, from the seed (4 cars with simulator transponders). */
 export async function loadCars(storage: ServerContext['storage'], seedFile: string): Promise<Car[]> {
@@ -65,7 +66,8 @@ export function setupCars(ctx: ServerContext) {
     const id = String(Math.max(0, ...cars.map((c) => Number(c.id) || 0)) + 1);
     const name = typeof msg.name === 'string' && msg.name.trim() ? msg.name.trim().slice(0, 30) : `Car ${id}`;
     const color = HEX.test(msg.color) ? msg.color : PALETTE[(Number(id) - 1) % PALETTE.length];
-    cars.push({ id, tag: '', name, color });
+    const className = typeof msg.className === 'string' ? cleanClass(msg.className) : '';
+    cars.push({ id, tag: '', name, color, ...(className && { className }) });
     log(`car ${id} (${name}) added`);
     carsChanged();
   });
@@ -91,6 +93,12 @@ export function setupCars(ctx: ServerContext) {
     // second livery colour: a colour, or null to go back to one colour
     if (msg.color2 === null) delete car.color2;
     else if (HEX.test(msg.color2)) car.color2 = msg.color2;
+    // class: a name, or '' for none
+    if (typeof msg.className === 'string') {
+      const className = cleanClass(msg.className);
+      if (className) car.className = className;
+      else delete car.className;
+    }
     carsChanged();
   });
   hub.command('clearTag', (msg) => {

@@ -221,3 +221,10 @@ test('without collision, only infers if the gap is nearly exact and the car has 
   pass('T1', 35600); // 14.1 = 2 × 7.05 → both reads were missed
   assert.equal(eng.standings()[0].inferredLaps, 1);
 });
+
+test("a driver's class: the roster class of the heat, else the car's, else none", () => {
+  const cars = [{ id: '1', tag: 'A', name: 'Red', color: '#ff0000', className: 'Mini-Z' }, { id: '2', tag: 'B', name: 'Blue', color: '#0000ff', className: 'Drift' }, { id: '3', tag: 'C', name: 'Green', color: '#00ff00' }];
+  const engine = new RaceEngine(cars);
+  engine.configure(defaultConfig([{ carId: '1', driver: 'Ana' }, { carId: '2', driver: 'Bia', className: 'Mini-Z' }, { carId: '3', driver: 'Caio' }]));
+  assert.deepEqual(Object.fromEntries(engine.standings().map((s) => [s.driver, s.className])), { Ana: 'Mini-Z', Bia: 'Mini-Z', Caio: undefined });
+});

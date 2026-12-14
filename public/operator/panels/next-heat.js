@@ -3,6 +3,7 @@
 import { esc, carLabel, livery } from '/client.js';
 import { BANG } from '../ui.js';
 import { isLive } from '../ui.js';
+import { classKey, groupByClass } from '../../classes.js';
 import { pickCar, closeSwap, SWAP_ICON } from '../car-swap.js';
 
 const HTML = `
@@ -25,6 +26,7 @@ const HTML = `
   <div id="f-order" style="margin-bottom:14px"><label>Order by</label><div class="seg" id="order"></div></div>
 
   <h2 style="margin-top:20px">Drivers and cars</h2>
+  <div id="f-class" style="margin-bottom:10px" hidden><label>Class racing</label><div class="seg" id="classes"></div></div>
   <datalist id="roster"></datalist>
   <div id="entries"></div>
 
@@ -44,7 +46,8 @@ export default {
     el.innerHTML = HTML;
     const $ = (id) => el.querySelector(`#${id}`);
     // picked: per format, an order chosen here instead of the club's default ({ value, over: that default })
-    const form = { kind: 'race', mode: 'time', picked: {} };
+    // carClass: the class racing (its cars are ticked); classOf: each car's class when last seen
+    const form = { kind: 'race', mode: 'time', picked: {}, carClass: null, classOf: {} };
     let formats = [{ id: 'race', label: 'Race', modes: ['time', 'laps'] }];
     let carsKey = '';
     let pendingAdvance = null;
@@ -95,18 +98,49 @@ export default {
     }
     const setSeg = (id, v) => $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.v === v));
 
+    // ---------- class: cars of one class race together; the operator can tick any other car too ----------
+    let groups = [];
+    const racingClass = () => (groups.find((g) => g.key === form.carClass) ?? groups[0])?.key ?? '';
+    const inClass = (carId) => !!groups.find((g) => g.key === racingClass())?.cars.some((c) => c.id === carId);
+    function renderClasses() {
+      $('f-class').hidden = groups.length < 2;
+      $('classes').innerHTML = groups.map((g) => `<button data-v="${esc(g.key)}" class="${g.key === racingClass() ? 'on' : ''}">${esc(g.name || 'No class')}</button>`).join('');
+      ctx.carClass = racingClass();   // the kiosk's Heat planner counts these seats
+      ctx.emit('next-heat.class', ctx.carClass);
+    }
+    const tick = (r, on) => { r.querySelector('input[type=checkbox]').checked = on; };
+    $('classes').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      form.carClass = b.dataset.v;
+      rows().forEach((r) => tick(r, inClass(r.dataset.car)));
+      renderClasses(); save();
+    });
+
     // ---------- drivers ----------
-    /** One row per car. Rebuilt when cars change; typed names are kept. */
+    /** One row per car, by class. Rebuilt when cars change; typed names are kept. */
     function buildEntries(cars) {
       const typed = readRows();
       closeSwap();
-      $('entries').innerHTML = cars.length ? cars.map((c) => `
+      groups = groupByClass(cars);
+      const titled = groups.some((g) => g.key);
+      const row = (c) => `
         <div class="entry" data-car="${esc(c.id)}">
           <input type="checkbox" checked>
           <input class="driver" placeholder="Driver name" autocomplete="off" list="roster">
           <div class="car ${c.tag ? '' : 'notag'}" title="${c.tag ? esc(c.name) : 'this car has no transponder yet'}"><span class="sw" style="background:${esc(livery(c.color, c.color2))}"></span>${c.tag ? '' : BANG}<span class="lbl">${esc(carLabel(c))}</span><button type="button" class="swap" title="swap car" aria-label="swap ${esc(carLabel(c))} with another car">${SWAP_ICON}</button></div>
-        </div>`).join('') : '<div class="empty">Add cars below first.</div>';
+        </div>`;
+      $('entries').innerHTML = cars.length ? groups.map((g) => `
+        ${titled ? `<h3 class="class-h">${esc(g.name || 'No class')}</h3>` : ''}
+        ${g.cars.map(row).join('')}`).join('') : '<div class="empty">Add cars below first.</div>';
       load(typed.length ? typed : null);
+      // a car's class was set or changed: back to one class ticked (cars added or removed don't count)
+      const classOf = Object.fromEntries(cars.map((c) => [c.id, classKey(c.className)]));
+      const moved = cars.some((c) => (form.classOf[c.id] ?? '') !== classOf[c.id] && c.id in form.classOf);
+      const first = !Object.keys(form.classOf).length && groups.length > 1;
+      if (moved || first) rows().forEach((r) => tick(r, inClass(r.dataset.car)));
+      form.classOf = classOf;
+      renderClasses();
+      if (cars.length) save();
     }
     // A row carries a roster driver's id only if the plan put them there, or their roster name was typed.
     let roster = [];
@@ -122,6 +156,7 @@ export default {
       const r = e.target.closest('.entry');
       r.dataset.reg = d?.reg ?? '';
       r.dataset.cls = '';
+      if (typed && !inClass(r.dataset.car)) tick(r, true);   // a name in another class's car pulls it in
     });
     $('entries').addEventListener('input', save);
     $('entries').addEventListener('change', save);
@@ -183,6 +218,7 @@ export default {
       let d = null;
       try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
       if (d) {
+        form.carClass = d.carClass ?? form.carClass; form.classOf = d.classOf ?? form.classOf;
         form.kind = d.kind ?? 'race'; form.mode = d.mode ?? 'time'; form.picked = d.picked ?? {};
         setSeg('kind', form.kind); setSeg('mode', form.mode); syncMode();
         $('heatName').value = d.heatName ?? 'Heat 1';
@@ -190,7 +226,7 @@ export default {
       }
       for (const e of rowsIn ?? d?.entries ?? []) {
         const r = el.querySelector(`.entry[data-car="${CSS.escape(e.car)}"]`); if (!r) continue;
-        r.querySelector('input[type=checkbox]').checked = e.on;
+        tick(r, e.on);
         setRow(r, e.driver, e.reg, e.cls);
       }
     }
@@ -202,8 +238,8 @@ export default {
     const sendNext = () => ctx.send({ type: 'nextHeat', next: { heatName: $('heatName').value.trim(), entries: chosen() } }, { quiet: true });
 
     $('b-fill').onclick = () => {
-      rows().forEach((r, i) => {
-        r.querySelector('input[type=checkbox]').checked = true;
+      rows().filter((r) => inClass(r.dataset.car)).forEach((r, i) => {
+        tick(r, true);
         setRow(r, TEST_NAMES[i] ?? `Driver ${i + 1}`);
       });
       save();
@@ -218,7 +254,7 @@ export default {
     $('b-reset').onclick = () => {
       // Only the setup: clears drivers and bumps the number. The current heat keeps going.
       closeSwap();
-      rows().forEach((r) => setRow(r, ''));
+      rows().forEach((r) => { setRow(r, ''); if (!inClass(r.dataset.car)) tick(r, false); });
       const cur = ctx.state?.config?.heatName ?? $('heatName').value;
       const m = cur.match(/^(.*?)(\d+)$/);
       if (m) $('heatName').value = `${m[1]}${Number(m[2]) + 1}`;
@@ -248,12 +284,17 @@ export default {
     // the kiosk's Heat planner only gives names ({ drivers }): cars with a transponder first
     ctx.on('next-heat.fill', ({ drivers, entries }) => {
       const tagged = new Set((ctx.state?.cars ?? []).filter((c) => c.tag).map((c) => c.id));
-      const order = [...rows()].sort((a, b) => Number(tagged.has(b.dataset.car)) - Number(tagged.has(a.dataset.car)));
-      order.forEach((r, i) => {
+      // a planned heat brings its own cars: the class racing follows them
+      if (entries?.length) form.carClass = groups.find((g) => g.cars.some((c) => c.id === entries[0].carId))?.key ?? form.carClass;
+      const order = rows().filter((r) => entries || inClass(r.dataset.car))
+        .sort((a, b) => Number(tagged.has(b.dataset.car)) - Number(tagged.has(a.dataset.car)));
+      rows().forEach((r) => {
+        const i = order.indexOf(r);
         const e = entries ? entries.find((x) => x.carId === r.dataset.car) : drivers[i] ? { driver: drivers[i] } : null;
-        r.querySelector('input[type=checkbox]').checked = !!e;
+        tick(r, !!e);
         setRow(r, e?.driver, e?.driverId, e?.className);
       });
+      renderClasses();
       $('err').textContent = drivers && drivers.length > order.length ? `Only ${order.length} cars: ${drivers.length - order.length} driver(s) left out.` : '';
       save();
     });

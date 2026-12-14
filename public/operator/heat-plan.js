@@ -2,8 +2,11 @@
 //   - one class per heat, everyone in it once per round;
 //   - fewest turns first, then whoever has waited longest, then the order they were imported;
 //   - a class that doesn't fit in one heat is split evenly (10 drivers on 4 cars → 4, 3, 3);
+//   - a heat gets the cars of its class (classes.js: none with that name → the ones without a class);
 //   - the preferred colour only helps choose which car a driver gets;
 //   - heats the operator has moved drivers between ("pinned") come first, as arranged.
+
+import { groupByClass, groupFor } from '../classes.js';
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const CLOSE = 110;   // RGB distance: closer than this is "that colour"
@@ -33,12 +36,13 @@ export function assignCars(drivers, cars) {
 /**
  * drivers: the roster; cars: the fleet; current: [{ reg, className }] in the heat on the grid or racing.
  * pinned: [[{ reg, className }]], the hand-arranged heats; whoever is no longer waiting drops out of them.
- * Returns [{ className, pinned, racers: [{ reg, label, color, carId, rank }] }], racers in car order.
+ * Returns [{ className, carClass, seats, pinned, racers: [{ reg, label, color, carId, rank }] }], racers in car order.
+ * carClass is the class of the cars it gets ('' = no class), seats how many there are.
  * rank is the driver's place in the queue (0 = most due).
  */
 export function planHeats({ drivers, cars, current = [], pinned = [] }) {
-  const seats = seatsOf(cars);
-  if (!seats.length) return [];
+  const groups = groupByClass(seatsOf(cars));
+  if (!groups.length) return [];
   const busy = new Set(current.map((e) => JSON.stringify([e.reg, e.className ?? null])));
   const busyAny = new Set(current.filter((e) => e.className === undefined).map((e) => e.reg));
   let waiting = drivers.filter((d) => d.active).flatMap((d, order) => d.classes.map((c) => {
@@ -49,12 +53,15 @@ export function planHeats({ drivers, cars, current = [], pinned = [] }) {
   waiting.forEach((s, i) => { s.rank = i; });
   const heats = [];
   const add = (next, isPinned) => {
-    const given = assignCars(next.map((s) => s.d), seats);
+    const group = groupFor(groups, next[0].className);
+    const given = assignCars(next.map((s) => s.d), group.cars);
     heats.push({
       className: next[0].className,
+      carClass: group.name,
+      seats: group.cars.length,
       pinned: isPinned,
       racers: next.map((s, i) => ({ reg: s.d.reg, label: s.d.label, color: s.d.color, carId: given[i].id, rank: s.rank }))
-        .sort((a, b) => seats.findIndex((c) => c.id === a.carId) - seats.findIndex((c) => c.id === b.carId)),
+        .sort((a, b) => group.cars.findIndex((c) => c.id === a.carId) - group.cars.findIndex((c) => c.id === b.carId)),
     });
     waiting = waiting.filter((s) => !next.includes(s));
   };
@@ -62,12 +69,15 @@ export function planHeats({ drivers, cars, current = [], pinned = [] }) {
   for (const group of pinned) {
     const slots = group.map((p) => waiting.find((s) => s.d.reg === p.reg && s.className === p.className && s.last !== Infinity))
       .filter((s, i, all) => s && all.indexOf(s) === i && s.className === all.find(Boolean).className);
-    for (let i = 0; i < slots.length; i += seats.length) add(slots.slice(i, i + seats.length), true);   // cars removed since
+    if (!slots.length) continue;
+    const size = groupFor(groups, slots[0].className).cars.length;
+    for (let i = 0; i < slots.length; i += size) add(slots.slice(i, i + size), true);   // cars removed since
   }
 
   while (waiting.length) {
     const inClass = waiting.filter((s) => s.className === waiting[0].className);
-    const size = Math.ceil(inClass.length / Math.ceil(inClass.length / seats.length));
+    const seats = groupFor(groups, inClass[0].className).cars.length;
+    const size = Math.ceil(inClass.length / Math.ceil(inClass.length / seats));
     add(inClass.slice(0, size), false);
   }
   return heats;
@@ -83,23 +93,23 @@ function neighbour(plan, from, dir) {
 export const canMove = (plan, from, dir) => neighbour(plan, from, dir) >= 0 || (dir > 0 && plan[from].racers.length > 1);
 
 /**
- * One driver to the previous (-1) or next (1) heat of their class. A full heat (seats cars) swaps one back:
+ * One driver to the previous (-1) or next (1) heat of their class. A full heat swaps one back:
  * going later, its most due driver comes forward; going earlier, its least due one goes back.
  * Returns the heats to pin, or null if there is nowhere to go.
  */
-export function moveDriver(plan, from, reg, dir, seats) {
+export function moveDriver(plan, from, reg, dir) {
   if (!plan[from]?.racers.some((r) => r.reg === reg) || !canMove(plan, from, dir)) return null;
   let last = Math.max(from, plan.findLastIndex((h) => h.pinned));
-  const heats = plan.map((h) => ({ className: h.className, racers: [...h.racers] }));
+  const heats = plan.map((h) => ({ className: h.className, seats: h.seats, racers: [...h.racers] }));
   let to = neighbour(plan, from, dir);
   if (to < 0) {
     to = from + 1;
-    heats.splice(to, 0, { className: heats[from].className, racers: [] });
+    heats.splice(to, 0, { className: heats[from].className, seats: heats[from].seats, racers: [] });
     if (last >= to) last++;
   }
   const source = heats[from].racers, target = heats[to].racers;
   const [driver] = source.splice(source.findIndex((r) => r.reg === reg), 1);
-  if (target.length >= seats) {
+  if (target.length >= heats[to].seats) {
     const byRank = [...target].sort((a, b) => a.rank - b.rank);
     source.push(...target.splice(target.indexOf(dir > 0 ? byRank[0] : byRank.at(-1)), 1));
   }

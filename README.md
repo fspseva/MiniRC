@@ -139,6 +139,15 @@ The **Big screen** widget switches what the big screen shows: **Automatic** foll
 
 ![Cars with one- and two-colour liveries](docs/images/cars.png)
 
+### Car classes
+Each car can have a **Class** (Mini-Z, Stock…), typed on the **Cars & transponders** page; it's optional. Cars
+are then listed by class, and by default only one class races: **Next heat** ticks the cars of the class you pick
+under **Class racing**. To mix, tick any other car (or type a driver into it): nothing stops you.
+
+The big screen shows each driver's class. For an imported driver it's the `ClassName` of their heat, otherwise
+the class of their car. **Event heats** gives a heat the cars whose class has the same name as the drivers'
+class; if no car has it, the cars without a class, or else the biggest class of cars.
+
 ### Drivers: import who enrolled
 For events where people enrol somewhere else and you get a driver list.
 
@@ -146,7 +155,7 @@ For events where people enrol somewhere else and you get a driver list.
    `FirstName` (or `NickName`) are needed; `LastName`, `ClassName`, `PrimaryColor`, `SecondaryColor` and
    `Country` are used when present.
 2. The **Event heats** widget on the dashboard proposes the upcoming heats: one class per heat, fewest races
-   first, one driver per car that has a transponder. **Put in Next heat**, change anything you like, then
+   first, one driver per car of that class that has a transponder (see **Car classes** below). **Put in Next heat**, change anything you like, then
    **Send to grid**.
    To change who races when, **↑** / **↓** on a driver moves them to the previous or next heat of their class
    (a full heat swaps one driver back). Heats you changed stay as arranged; **Auto order** undoes the moves.

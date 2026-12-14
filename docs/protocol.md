@@ -71,11 +71,12 @@ Defined in `src/types.ts` (`Snapshot`, `Standing`, `RaceConfig`). A car (`cars[]
               "durationMs": 300000, "laps": 20, "entries": [{ "carId": "1", "driver": "Ana" }],
               "minLapMs": 3000, "firstCrossingStarts": true, "finishTimeoutMs": 20000,
               "autoFillMissed": true, "missedTolerance": 0.15 },          // null when idle
-  "cars": [{ "id": "1", "tag": "A1B2C", "name": "Red", "color": "#E5484D" }],
+  "cars": [{ "id": "1", "tag": "A1B2C", "name": "Red", "color": "#E5484D", "className": "Mini-Z" }],  // className optional
   "countdownEndsAt": null, "greenAt": null, "elapsedMs": 0,
   "remainingMs": null,                                                    // time mode only
   "leaderLaps": 0,
   "standings": [{ "pos": 1, "carId": "1", "driver": "Ana", "carName": "Red", "color": "#E5484D",
+                  "className": "Mini-Z",   // the driver's: the roster class of the heat, else the car's; left out if none
                   "laps": 12, "lastLapMs": 6840, "bestLapMs": 6612, "totalMs": 82100,
                   "gap": { "kind": "leader" },   // | { kind: "time", ms } | { kind: "laps", laps } | { kind: "none" }
                   "finished": false, "started": true, "hasRaceBest": true,
@@ -103,7 +104,7 @@ A rejected command answers that client with `error`. Accepted commands answer wi
 | `reset` | none | back to idle |
 | `adjust` | `carId`, `delta` (1 or -1) | manual ±1 lap |
 | `removeInferred` | `carId` | undo the last inferred lap |
-| `nextHeat` | `next`: `{ heatName, entries: [{ carId, driver }] }` | heat being prepared (shown small on the Big screen); empty entries = none |
+| `nextHeat` | `next`: `{ heatName, entries: [{ carId, driver, className? }] }` (`className` left out = the car's) | heat being prepared (shown small on the Big screen); empty entries = none |
 | `screen` | `screen`: null, `"espera"` or `"live"` | force what the Big screen shows |
 
 **Drivers** (operator only)
@@ -121,8 +122,8 @@ driver. `state` never includes them. The same `driverId` twice in a heat is refu
 **Cars and transponders** (not allowed while a heat is live, except `editCar`)
 | type | fields |
 |---|---|
-| `addCar` | `name?`, `color?` (`#RRGGBB`) |
-| `editCar` | `carId`, `name?`, `color?`, `color2?` (second livery colour; `null` = one colour) |
+| `addCar` | `name?`, `color?` (`#RRGGBB`), `className?` |
+| `editCar` | `carId`, `name?`, `color?`, `color2?` (second livery colour; `null` = one colour), `className?` (racing class; `''` = none) |
 | `removeCar` | `carId` |
 | `register` | `carId` (the next transponder read goes to this car) |
 | `cancelRegister` | none |
