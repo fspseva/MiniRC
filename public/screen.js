@@ -1,4 +1,4 @@
-import { connect, esc, fmtLap, fmtClock, displayName, carLabel, livery } from '/client.js';
+import { connect, esc, fmtLap, fmtClock, displayName, shortName, carLabel, livery } from '/client.js';
 import { drawTransitionFlag, drawRowFlag, FLAG_MS, FLAG_SWAP_MS, ROW_FLAG_PAD } from '/screen-fx.js';
 import { createConfetti } from '/confetti.js';
 
@@ -141,7 +141,7 @@ function renderNext(scr) {
   nextShown = key;
   const color = (id) => { const c = state.cars.find((x) => x.id === id); return c ? livery(c.color, c.color2) : 'var(--fg-35)'; };
   el.innerHTML = `<div class="k">Next<b>${esc(n.heatName)}</b></div>
-    <div class="who">${n.entries.map((e) => `<span class="p"><i style="background:${esc(color(e.carId))}"></i>${esc(displayName(e.driver).split(' ')[0])}</span>`).join('')}</div>`;
+    <div class="who">${n.entries.map((e) => `<span class="p"><i style="background:${esc(color(e.carId))}"></i>${esc(shortName(e.driver))}</span>`).join('')}</div>`;
 }
 
 // ---------- GRID ----------

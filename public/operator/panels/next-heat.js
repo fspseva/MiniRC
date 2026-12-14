@@ -1,6 +1,6 @@
 // Next heat: name, race format, time or laps, drivers per car → Send to grid. Shown small on the Big screen.
 
-import { esc, carLabel, livery } from '/client.js';
+import { esc, carLabel, carDriverName, livery } from '/client.js';
 import { BANG } from '../ui.js';
 import { isLive } from '../ui.js';
 
@@ -28,6 +28,7 @@ const HTML = `
 
   <div class="btns">
     <button class="btn" id="b-fill">Fill test names</button>
+    <button class="btn" id="b-fill-cars" title="names each driver after their car">Fill generic names (cars)</button>
     <button class="btn primary" id="b-grid">Send to grid →</button>
   </div>
   <div id="err"></div>`;
@@ -158,13 +159,16 @@ export default {
     function queueNext() { clearTimeout(nextT); nextT = setTimeout(sendNext, 300); }
     const sendNext = () => ctx.send({ type: 'nextHeat', next: { heatName: $('heatName').value.trim(), entries: chosen() } }, { quiet: true });
 
-    $('b-fill').onclick = () => {
+    /** Every car joins the heat, with the name `nameFor` gives its row. */
+    const fillAll = (nameFor) => {
       rows().forEach((r, i) => {
         r.querySelector('input[type=checkbox]').checked = true;
-        r.querySelector('.driver').value = TEST_NAMES[i] ?? `Driver ${i + 1}`;
+        r.querySelector('.driver').value = nameFor(r, i);
       });
       save();
     };
+    $('b-fill').onclick = () => fillAll((r, i) => TEST_NAMES[i] ?? `Driver ${i + 1}`);
+    $('b-fill-cars').onclick = () => fillAll((r) => carDriverName(ctx.state.cars.find((c) => c.id === r.dataset.car)));
     $('b-grid').onclick = () => {
       try {
         const cfg = readForm();

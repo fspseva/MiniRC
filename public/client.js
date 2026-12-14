@@ -73,11 +73,26 @@ export function livery(color, color2) {
   return ok(color2) ? `linear-gradient(180deg, ${color} 0 50%, ${color2} 50% 100%)` : color;
 }
 
+const CAR_DRIVER = 'Driver of ';
+
+/** A stand-in driver name for whoever has this car: "Driver of Pink Trackday". */
+export function carDriverName(c) {
+  const name = String(c?.name ?? '').trim();
+  return `${CAR_DRIVER}${name || `Car ${c.id}`}`;
+}
+
 /** First names + last initial: "Mary Ann Smith" → "MARY ANN S." fits the big screen better. */
 export function displayName(name) {
   const parts = String(name ?? '').trim().split(/\s+/);
+  if (String(name ?? '').startsWith(CAR_DRIVER)) return parts.join(' '); // the end is the car's name, not a surname
   if (parts.length <= 2) return parts.join(' ');
   return `${parts.slice(0, -1).join(' ')} ${parts.at(-1)[0]}.`;
+}
+
+/** One word for a driver where space is tight: the first name, or the car's name for a stand-in. */
+export function shortName(name) {
+  const full = displayName(name);
+  return full.startsWith(CAR_DRIVER) ? full.slice(CAR_DRIVER.length) : full.split(' ')[0];
 }
 
 /** Applies the club accent colour to the page (CSS variable --accent). */
